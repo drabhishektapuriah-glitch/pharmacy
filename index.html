@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PharmaCom — Pharmacy Purchase Manager v5</title>
+<title>PharmaCom — Pharmacy Purchase Manager v7.4</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0ede8;--surface3:#e8e4dd;--border:#ddd9d2;--border2:#ccc8c0;--text:#1a1916;--text2:#5a5750;--text3:#8a8780;--accent:#1a7a56;--al:#e8f5ef;--ad:#0f5239;--red:#c0392b;--rl:#fdecea;--amber:#b8670a;--aml:#fef3e2;--blue:#1a5fa8;--bl:#eaf2ff;--purple:#6b3fa0;--pl:#f3eeff;--r:8px;--rl2:12px;}
+:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0ede8;--surface3:#e8e4dd;--border:#ddd9d2;--border2:#ccc8c0;--text:#1a1916;--text2:#5a5750;--text3:#8a8780;--accent:#1a7a56;--al:#e8f5ef;--ad:#0f5239;--red:#c0392b;--rl:#fdecea;--amber:#b8670a;--aml:#fef3e2;--blue:#1a5fa8;--bl:#eaf2ff;--purple:#6b3fa0;--pl:#f3eeff;--r:8px;--rl2:12px;--s2:#f0ede8;--acc:#1a7a56;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-height:100vh;}
 .app{display:flex;height:100vh;overflow:hidden;}
@@ -148,6 +148,40 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
 .action-no{color:var(--text3);}
 .action-promised{color:var(--blue);font-weight:600;}
 .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);margin:1px;}
+/* ===== v7.3: searchable type-ahead dropdowns ===== */
+.ss-wrap{position:relative;display:block;}
+.ss-input{width:100%;padding:7px 28px 7px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--surface);font-family:'DM Sans',sans-serif;transition:border-color .15s,box-shadow .15s;box-sizing:border-box;}
+.ss-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,122,86,.1);}
+.ss-input::placeholder{color:var(--text3);}
+.ss-caret{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text3);font-size:9px;}
+.ss-list{position:absolute;top:calc(100% + 3px);left:0;right:0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);box-shadow:0 6px 24px rgba(0,0,0,.13);max-height:248px;overflow-y:auto;z-index:200;display:none;padding:4px;}
+.ss-list.open{display:block;}
+.ss-item{padding:7px 10px;border-radius:6px;font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ss-item:hover,.ss-item.ss-active{background:var(--al);color:var(--accent);}
+.ss-item.ss-placeholder{color:var(--text3);}
+.ss-item.ss-empty{color:var(--text3);cursor:default;font-style:italic;}
+.ss-item .ss-hl{background:rgba(26,122,86,.18);border-radius:3px;}
+/* ===== v7.4: phone & small-screen layout ===== */
+@media (max-width:820px){
+  .app{flex-direction:column;height:auto;min-height:100vh;overflow:visible;}
+  .sb{width:100%;min-width:0;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:60;-webkit-overflow-scrolling:touch;}
+  .sb-logo,.sb-sec{display:none;}
+  .ni{flex-shrink:0;margin:6px 3px;white-space:nowrap;}
+  .main{overflow:visible;}
+  .ph{position:static;padding:14px 14px 10px;}
+  .pb{padding:12px;}
+  .mg{grid-template-columns:repeat(2,1fr);}
+  .fg.c2,.fg.c3,.fg.c4,.col-2g{grid-template-columns:1fr;}
+  .span2,.span3{grid-column:auto;}
+  .md{width:96%;padding:16px;}
+  .dash-2col{grid-template-columns:1fr!important;}
+  #data-summary{grid-template-columns:repeat(2,1fr)!important;}
+  .qr-grid{grid-template-columns:1fr!important;}
+  .ch{flex-wrap:wrap;gap:8px;}
+  .tc{left:10px;right:10px;bottom:60px;}
+  .toast{max-width:none;}
+}
+.age-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;font-size:10px;font-weight:600;background:var(--rl);color:var(--red);vertical-align:middle;}
 </style>
 </head>
 <body>
@@ -157,7 +191,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   <div class="sb-logo">
     <div class="licon"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></div>
     <div class="lname">PharmaCom</div>
-    <div class="lsub">Purchase Manager v5</div>
+    <div class="lsub">Purchase Manager v7.4</div>
   </div>
   <div class="sb-sec">Overview</div>
   <div class="ni active" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span><span class="nbadge" id="nb-rem" style="display:none">0</span></div>
@@ -174,6 +208,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   <div class="ni" onclick="nav('pharmacist',this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Pharmacist Notes</span></div>
   <div class="ni" onclick="nav('report',this)"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Best Price Report</span></div>
   <div class="ni" onclick="nav('mrportal',this)"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/><circle cx="18" cy="18" r="4" fill="none" stroke="currentColor"/><path d="M18 16v2l1 1"/></svg><span>MR Portal & Approvals</span><span class="nbadge" id="nb-sub" style="display:none">0</span></div>
+  <div class="ni" onclick="nav('bookings',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h2v2H8z"/></svg><span>MR Bookings</span></div>
   <div class="sb-sec">Data</div>
   <div class="ni" onclick="nav('backup',this)"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Backup / Restore</span></div>
 </div>
@@ -190,12 +225,13 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="mc r"><div class="ml">Pending Reminders</div><div class="mv" id="m-reminders">0</div></div>
       <div class="mc g"><div class="ml">Active Companies</div><div class="mv" id="m-pharma">0</div></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="dash-2col" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div class="card"><div class="ct">Upcoming Reminders & Promises</div><div id="d-rem"><p style="color:var(--text3);font-size:13px">No reminders set</p></div></div>
       <div class="card"><div class="ct">Pending Pharmacist Actions</div><div id="d-po"><p style="color:var(--text3);font-size:13px">No pending notes</p></div></div>
     </div>
     <div class="card"><div class="ct">Recent MR Promises</div><div id="d-prom"><p style="color:var(--text3);font-size:13px">No promises yet</p></div></div>
     <div class="card"><div class="ct">Upcoming MR Appointments</div><div id="d-appt"><p style="color:var(--text3);font-size:13px">No appointments logged</p></div></div>
+    <div class="card"><div class="ct">MR Submissions Waiting for You</div><div id="d-subs"><p style="color:var(--text3);font-size:13px">Open MR Portal once to check the queue.</p></div></div>
   </div>
 </div>
 
@@ -207,7 +243,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="card" style="margin-bottom:0">
         <div class="ct">Add Company</div>
         <div class="fg">
-          <div class="fgroup"><label>Company Name *</label><input id="pc-name" placeholder="e.g. Sun Pharma"></div>
+          <div class="fgroup"><label>Company Name *</label><input id="pc-name" list="dl-companies" autocomplete="off" placeholder="e.g. Sun Pharma"></div>
           <div class="fg c2">
             <div class="fgroup"><label>Division</label><input id="pc-div" placeholder="e.g. Cardiology, OTC"></div>
             <div class="fgroup"><label>HQ / Region</label><input id="pc-reg" placeholder="e.g. Mumbai"></div>
@@ -242,7 +278,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         <div class="card" style="margin-bottom:14px">
           <div class="ct">Add MR</div>
           <div class="fg">
-            <div class="fgroup"><label>Full Name *</label><input id="mr-name" placeholder="Full name"></div>
+            <div class="fgroup"><label>Full Name *</label><input id="mr-name" list="dl-mrs" autocomplete="off" placeholder="Full name"></div>
             <div class="fgroup"><label>Company</label><select id="mr-co"><option value="">Select company</option></select></div>
             <div class="fgroup"><label>Division / Product Line</label><input id="mr-div" placeholder="e.g. Cardiology, Antibiotics range"></div>
             <div class="fg c2">
@@ -265,12 +301,18 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         </div>
       </div>
       <div class="card" style="margin-bottom:0">
-        <div class="ch"><div class="ct" style="margin:0">MR Directory</div><button class="btn btn-sm" onclick="exportX(mrsExp(),'mr_master.xlsx')">Export XLSX</button></div>
+        <div class="ch"><div class="ct" style="margin:0">MR Directory</div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <input class="si" id="mr-search" style="width:200px" placeholder="Search MR / company / drug / mobile" oninput="renderMRs()">
+            <button class="btn btn-sm" onclick="exportX(mrsExp(),'mr_master.xlsx')">Export XLSX</button>
+          </div>
+        </div>
         <div class="tw"><table><thead><tr><th>Name</th><th>Company</th><th>Division</th><th>Mobile</th><th>Last Visit</th><th>Next Appt</th><th>Actions</th></tr></thead><tbody id="mr-tb"></tbody></table></div>
       </div>
       <div class="card" style="margin-top:14px;margin-bottom:0">
         <div class="ct">Duplicate MR Alerts <span class="nbadge" id="nb-mrflags" style="display:none;background:var(--amber)">0</span></div>
         <div id="mr-flags-list"><p style="color:var(--text3);font-size:13px">No flags</p></div>
+        <div id="mr-mobdupes" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
@@ -283,8 +325,8 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
     <div class="card">
       <div class="ct">Add Drug</div>
       <div class="fg c3">
-        <div class="fgroup"><label>Brand Name *</label><input id="dm-brand" placeholder="e.g. Augmentin 625"></div>
-        <div class="fgroup"><label>Generic / Composition</label><input id="dm-gen" placeholder="e.g. Amoxicillin + Clavulanate"></div>
+        <div class="fgroup"><label>Brand Name *</label><input id="dm-brand" list="dl-brands" autocomplete="off" placeholder="e.g. Augmentin 625"></div>
+        <div class="fgroup"><label>Generic / Composition</label><input id="dm-gen" list="dl-generics" autocomplete="off" placeholder="e.g. Amoxicillin + Clavulanate"></div>
         <div class="fgroup"><label>Drug Group *</label>
           <select id="dm-grp">
             <option value="">Select group</option>
@@ -318,7 +360,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       </div>
       <div class="fgroup" style="margin-top:10px"><label>Notes</label><textarea id="dm-notes" rows="2"></textarea></div>
       <div class="fa" style="margin-top:10px">
-        <button class="btn btn-p" onclick="addDrug()">Add Drug</button>
+        <button class="btn btn-p" id="dm-add-btn" onclick="addDrug()">Add Drug</button>
         <button class="btn" onclick="clearDrugForm()">Clear</button>
         <button class="btn btn-sm" onclick="document.getElementById('grp-modal').classList.add('open')">+ New Group</button>
       </div>
@@ -335,8 +377,9 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
           <button class="btn btn-sm" onclick="exportX(drugsExp(),'drug_master.xlsx')">Export XLSX</button>
         </div>
       </div>
+      <div id="drug-warn"></div>
       <div class="tw"><table>
-        <thead><tr><th>#</th><th>Brand</th><th>Generic</th><th>Group</th><th>Company / MR</th><th>MRP</th><th>Landed ₹</th><th>Benefit%</th><th>Scheme</th><th>Last Visit</th><th>Stock</th><th>Del</th></tr></thead>
+        <thead><tr><th>#</th><th>Brand</th><th>Generic</th><th>Group</th><th>Company / MR</th><th>MRP</th><th>Landed ₹</th><th>Benefit%</th><th>Scheme</th><th>Last Visit</th><th>Stock</th><th>Actions</th></tr></thead>
         <tbody id="drug-tb"></tbody>
       </table></div>
     </div>
@@ -509,6 +552,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
           <div class="fgroup"><label>Skip Header Rows</label><input id="imp-skip" type="number" value="1" min="0"></div>
           <div class="fgroup"><label>Max Rows</label><input id="imp-max" type="number" value="5000"></div>
         </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="imp-add"> Add to numbers already imported for the same drug and month (leave unticked to replace them, so importing the same file twice doesn't double it)</label>
         <div class="fa">
           <button class="btn btn-p" onclick="runImport()">Import Data</button>
           <button class="btn" onclick="document.getElementById('imp-prev-card').style.display='none'">Cancel</button>
@@ -605,7 +649,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="itab" onclick="itab('mp-qr',this)">Generate QR (Existing MR)</div>
       <div class="itab" onclick="itab('mp-blank',this)">Blank Form (New MR)</div>
       <div class="itab" onclick="itab('mp-queue',this)">Approval Queue <span id="mp-badge" style="display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 5px;border-radius:10px;margin-left:4px">0</span></div>
-      <div class="itab" onclick="itab('mp-approved',this)">Approved History</div>
+      <div class="itab" onclick="itab('mp-approved',this)">Decision History</div>
     </div>
 
     <!-- SETUP -->
@@ -652,7 +696,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="card">
         <div class="ct">Step 2 — Assign drugs to MRs in Drug Master</div>
         <p style="font-size:13px;color:var(--text2)">Make sure each drug in the Drug Master has an MR assigned. The MR form will show only their company's drugs as options when they fill in the visit.</p>
-        <button class="btn btn-sm" style="margin-top:10px" onclick="nav('drugs',document.querySelector('.ni:nth-child(8))'))">Go to Drug Master →</button>
+        <button class="btn btn-sm" style="margin-top:10px" onclick="nav('drugs',document.querySelectorAll('.ni')[3])">Go to Drug Master →</button>
       </div>
     </div>
 
@@ -662,7 +706,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         <div class="ct">Generate MR Visit Link & QR Code</div>
         <div class="fgroup" style="max-width:320px"><label>Select MR</label><select id="qr-mr-sel" onchange="generateQR()"><option value="">Select MR</option></select></div>
         <div id="qr-output" style="display:none">
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:20px;margin-top:16px;align-items:start">
+          <div class="qr-grid" style="display:grid;grid-template-columns:auto 1fr;gap:20px;margin-top:16px;align-items:start">
             <div>
               <div id="qr-canvas-wrap" style="background:#fff;padding:12px;border:1px solid var(--border);border-radius:var(--r);display:inline-block"></div>
               <div style="text-align:center;margin-top:8px">
@@ -708,7 +752,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         <div class="fgroup" style="margin-bottom:12px"><label>Note for MR <span style="font-size:10px;color:var(--text3)">(optional)</span></label><input id="blank-note" placeholder="e.g. Please fill your details and drugs discussed today"></div>
         <button class="btn btn-p" onclick="generateBlankForm()">Generate Blank Link &amp; QR</button>
         <div id="blank-output" style="display:none;margin-top:16px">
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start">
+          <div class="qr-grid" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start">
             <div>
               <div id="blank-qr-wrap" style="background:#fff;padding:12px;border:1px solid var(--border);border-radius:var(--r);display:inline-block"></div>
               <div style="text-align:center;margin-top:8px"><button class="btn btn-sm btn-p" onclick="downloadBlankQR()">Download QR</button></div>
@@ -737,22 +781,55 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         </div>
       </div>
       <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:9px 13px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.55">
-        <b>💾 Save Visit</b> — full log: writes visit + drugs + decisions, books next appointment, creates Purchase Notes for "Yes" drugs. <b>Use this for every real visit.</b><br>
+        <b>💾 Save Visit</b> — full log: writes visit + drugs + decisions, books next appointment, creates Purchase Notes for "Yes" drugs. <b>Use this for every real visit.</b> If the MR didn't fill the next-appointment date, you'll be prompted inline.<br>
         <b>✓ Mark Complete (no log)</b> — only saves the MR + company to your masters; nothing goes to visit log. Use only for courtesy intros / wrong submissions.<br>
-        <b>✗ Reject</b> — discard the submission entirely.
+        <b>✗ Reject</b> — discards the submission and records the reason in <i>Decision History</i>.<br>
+        <span style="color:var(--text3)">Every action shows a 10-second <b>↩ Undo</b>. Made a mistake later? Use <b>↩ Restore</b> in Decision History. Sheet status updates retry automatically until confirmed, so decided items stay gone on every device.</span>
       </div>
       <div id="queue-list"><div style="color:var(--text3);font-size:13px">Loading… <span style="color:var(--text3);font-size:12px">(if this stays, set up your Google Sheets URL in the Setup tab)</span></div></div>
     </div>
 
-    <!-- APPROVED HISTORY -->
+    <!-- DECISION HISTORY (v7: was Approved History; now includes rejected) -->
     <div id="ip-mp-approved" class="ip">
-      <div class="ch"><div class="ct" style="margin:0">Approved Submissions</div><button class="btn btn-sm" onclick="exportX(approvedExp(),'approved_visits.xlsx')">Export XLSX</button></div>
-      <div class="tw"><table><thead><tr><th>Date</th><th>MR</th><th>Company</th><th>Drugs</th><th>Status</th><th>Approved On</th></tr></thead><tbody id="approved-tb"></tbody></table></div>
+      <div class="ch">
+        <div class="ct" style="margin:0">Decision History</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <select id="dh-filter" onchange="renderApproved()" style="padding:5px 9px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface);color:var(--text)">
+            <option value="">All decisions</option>
+            <option value="approved">Approved (Save Visit)</option>
+            <option value="completed">Completed (no log)</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <input class="si" id="dh-search" style="width:200px" placeholder="Search MR / company" oninput="renderApproved()">
+          <button class="btn btn-sm" onclick="exportX(decisionsExp(),'decision_history.xlsx')">Export XLSX</button>
+          <button class="btn btn-sm" onclick="archiveOldDecisions()" title="Downloads a JSON backup of entries older than 12 months, then removes them from this list to keep the app fast. Nothing is deleted without the backup file downloading first.">🗂 Archive &gt;12 months</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Visit Date</th><th>MR</th><th>Company</th><th>Decision</th><th>Drugs</th><th>Reason / Notes</th><th>Decided On</th><th></th></tr></thead><tbody id="approved-tb"></tbody></table></div>
     </div>
   </div>
 </div>
 
 </div><!-- end mrportal page -->
+
+<!-- MR BOOKINGS (v7.4) -->
+<div id="page-bookings" class="page">
+  <div class="ph"><h1>MR Bookings</h1><div class="sub">Your MR appointment calendar from the new booking pages</div></div>
+  <div class="pb">
+    <div class="card">
+      <div class="fgroup"><label>Booking page address (hospital side, admin.html)</label><input id="bk-url" placeholder="https://.../gps/mrbook/admin.html" oninput="saveBookingURL()"></div>
+      <div class="fa" style="margin-top:10px">
+        <button class="btn btn-p btn-sm" onclick="loadBookingFrame(true)">Show calendar here</button>
+        <a id="bk-open" class="btn btn-sm" target="_blank" rel="noopener" style="text-decoration:none">Open in new tab ↗</a>
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-top:8px;line-height:1.6">Sign in with your admin mobile and PIN. This works once the booking pages are published. PharmaCom only shows the page here, it doesn't change any booking data.</p>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div id="bk-empty" style="padding:18px;color:var(--text3);font-size:13px">Press Show calendar here to load your bookings.</div>
+      <iframe id="bk-frame" title="MR bookings" style="width:100%;height:80vh;border:0;display:none"></iframe>
+    </div>
+  </div>
+</div>
 
 <!-- BACKUP / RESTORE PAGE -->
 <div id="page-backup" class="page">
@@ -806,6 +883,14 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div id="restore-out" style="margin-top:10px;font-size:13px"></div>
     </div>
 
+    <!-- TIDY DATES (v7.4) -->
+    <div class="card">
+      <div class="ct">Tidy Up Old Dates</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6">Some older records were saved with long dates like "Fri Apr 03 2026 00:00:00 GMT+0530". v7.4 already reads both kinds correctly. This button rewrites the old ones as 2026-04-03 so every record uses one format. It changes the date text only, never the day. If cloud sync is on, the tidied dates go to your Google Sheet on the next sync.</p>
+      <div id="tidy-info" style="font-size:13px;margin-bottom:10px"></div>
+      <button class="btn btn-sm" onclick="tidyDates()">Tidy up dates</button>
+    </div>
+
     <!-- CURRENT DATA SUMMARY -->
     <div class="card">
       <div class="ct">Currently Loaded Data</div>
@@ -850,13 +935,105 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   </div>
 </div>
 
+<!-- FLOATING DUPLICATE / WARNING PANEL (v6) -->
+<style>
+.dupe-panel{position:fixed;top:80px;right:24px;z-index:9999;width:380px;max-width:calc(100vw - 32px);background:var(--surface);border:2px solid var(--amber);border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,.18);padding:16px 18px;display:none;animation:dupeSlideIn .22s ease-out}
+.dupe-panel.open{display:block}
+.dupe-panel .dp-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dupe-panel .dp-title::before{content:"⚠";font-size:18px}
+.dupe-panel .dp-body{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:14px;max-height:240px;overflow-y:auto}
+.dupe-panel .dp-body b{color:var(--text)}
+.dupe-panel .dp-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.dupe-panel .dp-close{position:absolute;top:6px;right:8px;background:none;border:none;font-size:20px;color:var(--text3);cursor:pointer;line-height:1;padding:2px 6px}
+.dupe-panel .dp-close:hover{color:var(--text)}
+@keyframes dupeSlideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+@media (max-width:480px){.dupe-panel{top:60px;right:8px;left:8px;width:auto}}
+</style>
+<div class="dupe-panel" id="dupe-panel">
+  <button class="dp-close" onclick="closeDupeModal()" aria-label="Close">×</button>
+  <div class="dp-title" id="dupe-title">Duplicate Detected</div>
+  <div class="dp-body" id="dupe-body"></div>
+  <div class="dp-actions" id="dupe-actions"></div>
+</div>
+
 
 <script>
 // =========== STATE ===========
 var mrFlags = (typeof mrFlags !== 'undefined' && Array.isArray(mrFlags)) ? mrFlags : [];
 let drugs=[], mrs=[], pharmas=[], visits=[], stock=[], sales=[], pos=[], nmos=[], mrReminders=[];
+// v7: hoisted from later in file so loadAll() can hydrate them. approvedSubs holds Save-Visit
+// + Mark-Complete records; rejectedSubs holds rejection records (with reason). Both are persisted
+// in saveAll so the queue stays clean even on a fresh device or after a sheet status-update fails.
+let approvedSubs=[], rejectedSubs=[];
 let groups=['Analgesics / NSAIDs','Antibiotics','Antidiabetics','Antifungals','Antihypertensives','Antivirals','Cardiac','Dermatology','Gastrointestinal','Hormonal','Neurological','Ophthalmology','Other','Respiratory','Urology','Vitamins & Supplements'];
 let blTarget=null, visitDrugRows=[], visitNMOs=[], impRows=[], visitDrugRowId=0;
+
+// =========== v7.4 HELPERS ===========
+// Local calendar date (the old code used UTC, so between midnight and 5:30 AM IST
+// "today" was still yesterday).
+function _pad2(n){return String(n).padStart(2,'0');}
+function _loc(d){return d.getFullYear()+'-'+_pad2(d.getMonth()+1)+'-'+_pad2(d.getDate());}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return _loc(d);}
+const _MIDX={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+// dk(): any stored date → 'YYYY-MM-DD' (or '' if it isn't a date). Older records hold
+// long dates like "Fri Apr 03 2026 00:00:00 GMT+0530 (India Standard Time)", which broke
+// every comparison (they sort after every 2026-… date, so all appointments looked upcoming).
+function dk(x){
+  if(x==null||x==='')return '';
+  if(x instanceof Date)return isNaN(x)?'':_loc(x);
+  const s=String(x).trim();if(!s)return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)){const d=new Date(s);return isNaN(d)?s.slice(0,10):_loc(d);}
+  let m=s.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/);
+  if(m)return m[1]+'-'+_pad2(m[2])+'-'+_pad2(m[3]);
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);   // Indian dd/mm/yyyy
+  if(m)return m[3]+'-'+_pad2(m[2])+'-'+_pad2(m[1]);
+  m=s.match(/^[A-Za-z]{3},?\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/); // "Fri Apr 03 2026 …" — day as written
+  if(m&&_MIDX[m[1].toLowerCase()]!=null)return m[3]+'-'+_pad2(_MIDX[m[1].toLowerCase()]+1)+'-'+_pad2(m[2]);
+  const d=new Date(s);return isNaN(d)?'':_loc(d);
+}
+function dkCmp(a,b){return dk(a).localeCompare(dk(b));}           // ascending
+function daysFromToday(d){const k=dk(d);if(!k)return 0;return Math.round((Date.parse(k)-Date.parse(_loc(new Date())))/864e5);}
+// HTML-escape for anything typed by MRs or imported
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Last 10 digits of a phone number, so 919812345678 and 9812345678 count as the same
+function normMob(m){const d=String(m==null?'':m).replace(/\D/g,'');return d.length>10?d.slice(-10):d;}
+function sameBrand(a,b){return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();}
+function sameName(a,b){return String(a||'').trim().toUpperCase()===String(b||'').trim().toUpperCase();}
+function _num(v){if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;}
+function _bool(v){if(typeof v==='boolean')return v;const s=String(v==null?'':v).trim().toLowerCase();return s==='true'||s==='yes'||s==='1';}
+function _arr(v){if(Array.isArray(v))return v;if(typeof v==='string'&&v.trim().startsWith('[')){try{const p=JSON.parse(v);return Array.isArray(p)?p:[];}catch{}}return [];}
+// Type clean-up after loading or restoring. Values coming back from the Google Sheet are
+// text ("858", "FALSE"); that made sums join as text and every drug show "In stock: Yes".
+// Only types are fixed here — dates are left exactly as stored (see Tidy Up Old Dates).
+function normalizeLoadedData(){
+  const S=v=>v==null?'':String(v);
+  drugs=_arr(drugs).filter(d=>d&&typeof d==='object');
+  drugs.forEach(d=>{['mrp','ptr','sv','landed','ben'].forEach(k=>{if(d[k]!==undefined)d[k]=_num(d[k]);});
+    d.sf=_num(d.sf)||1;d.inStock=_bool(d.inStock);d.brand=S(d.brand);d.gen=S(d.gen);d.grp=S(d.grp);d.co=S(d.co);d.mr=S(d.mr);
+    if(!d.sch)d.sch='none';});
+  mrs=_arr(mrs).filter(m=>m&&typeof m==='object');
+  mrs.forEach(m=>{m.name=S(m.name);m.co=S(m.co);m.div=S(m.div);m.mob=S(m.mob);});
+  pharmas=_arr(pharmas).filter(p=>p&&typeof p==='object');pharmas.forEach(p=>{p.name=S(p.name);if(!p.status)p.status='active';});
+  visits=_arr(visits).filter(v=>v&&typeof v==='object');
+  visits.forEach(v=>{v.drugs=_arr(v.drugs).filter(x=>x&&typeof x==='object');v.nmos=_arr(v.nmos);v.date=S(v.date);v.mr=S(v.mr);v.comments=S(v.comments);if(!v.action)v.action='none';
+    v.drugs.forEach(x=>{x.brand=S(x.brand);['mrp','ptr','sv','landed','ben'].forEach(k=>{if(x[k]!==undefined)x[k]=_num(x[k]);});if(!x.dec)x.dec='discussed';});
+    v.nmos.forEach(n=>{if(n)n.desc=S(n.desc);});});
+  nmos=_arr(nmos).filter(n=>n&&typeof n==='object');nmos.forEach(n=>{n.desc=S(n.desc);n.type=S(n.type);});
+  sales=_arr(sales).filter(s=>s&&typeof s==='object');sales.forEach(s=>{s.units=_num(s.units);s.revenue=_num(s.revenue);s.lc=_num(s.lc);s.pc=_num(s.pc);s.month=S(s.month);s.brand=S(s.brand);});
+  stock=_arr(stock).filter(s=>s&&typeof s==='object');stock.forEach(s=>{s.qty=_num(s.qty);s.brand=S(s.brand);});
+  pos=_arr(pos).filter(p=>p&&typeof p==='object');pos.forEach(p=>{p.qty=_num(p.qty);p.brand=S(p.brand);});
+  mrReminders=_arr(mrReminders).filter(r=>r&&typeof r==='object');mrReminders.forEach(r=>{r.done=_bool(r.done);});
+  groups=_arr(groups).map(S).filter(Boolean);
+}
+// Scheme sanity check. Returns an error message, or '' when fine.
+function schemeProblem(mrp,ptr,sch,sv,sf){
+  if(mrp<0||ptr<0)return 'Prices cannot be negative';
+  if(sch==='lp'&&(sv<0||sv>=100))return 'Landing reduction must be between 0 and 99%';
+  if(sch==='fq'&&sv<0)return 'Purchase quantity cannot be negative';
+  if(sch==='fq'&&sf<0)return 'Free quantity cannot be negative';
+  return '';
+}
 
 // =========== PERSISTENCE (localStorage) — v5 hardened ===========
 // Same key as v4 ('pc_v3_data') so existing data loads unchanged.
@@ -922,6 +1099,8 @@ function saveToSheets(key,val){
 function saveAll(){
   const payload=JSON.stringify({
     drugs, mrs, pharmas, visits, stock, sales, pos, nmos, mrReminders, groups,
+    // v7: persist these so they survive reloads / device switches.
+    mrFlags, approvedSubs, rejectedSubs,
     _savedAt:new Date().toISOString()
   });
   // Step 1: rotate snapshots BEFORE overwriting (only if current value looks valid)
@@ -987,6 +1166,19 @@ function loadAll(){
     if(snap.nmos&&snap.nmos.length)       nmos=snap.nmos;
     if(snap.mrReminders&&snap.mrReminders.length) mrReminders=snap.mrReminders;
     if(snap.groups&&snap.groups.length)   groups=snap.groups;
+    // v7 additions (absent in pre-v7 snapshots — that's fine, defaults stay empty)
+    if(Array.isArray(snap.mrFlags))       mrFlags=snap.mrFlags;
+    if(Array.isArray(snap.approvedSubs))  approvedSubs=snap.approvedSubs;
+    if(Array.isArray(snap.rejectedSubs))  rejectedSubs=snap.rejectedSubs;
+    try{normalizeLoadedData();}catch(e){console.warn('normalize',e);}
+    // v7.1: normalize anything stored from a previous (potentially raw) fetch so
+    // that loading old data doesn't reintroduce the .trim()/.slice() crash class.
+    try{
+      if(typeof normalizeSubmissions==='function'){
+        normalizeSubmissions(approvedSubs);
+        normalizeSubmissions(rejectedSubs);
+      }
+    }catch{}
     return Object.keys(snap).length>0;
   }catch(e){console.warn('PharmaCom load error:',e);return false;}
 }
@@ -995,7 +1187,7 @@ function loadAll(){
 function maybePromptBackup(saveCount){
   try{
     const lastBackup=localStorage.getItem(LS_LASTBACKUP)||'';
-    const today=new Date().toISOString().split('T')[0];
+    const today=_loc(new Date());
     const trigger50=(saveCount%50===0);
     const triggerDay=(lastBackup!==today && saveCount>=5); // wait until they've made a few saves
     if(!trigger50 && !triggerDay)return;
@@ -1032,6 +1224,11 @@ function restoreFromAutoSnapshot(which){
   if(snap.nmos)nmos=snap.nmos;
   if(snap.mrReminders)mrReminders=snap.mrReminders;
   if(snap.groups&&snap.groups.length)groups=snap.groups;
+  // v7 additions
+  if(Array.isArray(snap.mrFlags))mrFlags=snap.mrFlags;
+  if(Array.isArray(snap.approvedSubs))approvedSubs=snap.approvedSubs;
+  if(Array.isArray(snap.rejectedSubs))rejectedSubs=snap.rejectedSubs;
+  normalizeLoadedData();
   saveAll();
   refreshAllViews();
   updateDataSummary();
@@ -1087,10 +1284,15 @@ function setSyncEnabled(on){
 }
 
 // Called from saveAll after a successful local write
+function _hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+s.length;}
+let syncHashes={};
+try{syncHashes=JSON.parse(localStorage.getItem('pc_sync_hashes')||'{}')||{};}catch{syncHashes={};}
+function _storeHash(s){try{return _hashStr(JSON.stringify(_storeData(s)));}catch{return 'x'+Date.now();}}
+// v7.4: only tables that actually changed since their last successful push are sent
 function markStoresDirtyAndSchedule(){
   if(!syncEnabled||!gsURL)return;
-  SYNC_STORES.forEach(s=>syncDirty[s]=true);
-  scheduleSync();
+  SYNC_STORES.forEach(s=>{if(_storeHash(s)!==syncHashes[s])syncDirty[s]=true;});
+  if(Object.keys(syncDirty).length)scheduleSync();
 }
 
 function scheduleSync(){
@@ -1125,17 +1327,19 @@ async function _pushOneStore(store){
   if(data===null)return false;
   // Empty-array safety: do not stomp a populated sheet with []
   // unless this is groups (which is allowed to be empty)
+  const body=JSON.stringify({action:'save', store, data});
+  const pushedHash=_hashStr(JSON.stringify(data));
   if(Array.isArray(data) && data.length===0 && store!=='groups'){
-    return true; // skip silently — leave whatever's in the sheet alone
+    return pushedHash; // skip silently — leave whatever's in the sheet alone
   }
   try{
     await fetch(gsURL,{
       method:'POST',
       mode:'no-cors',
       headers:{'Content-Type':'text/plain;charset=utf-8'}, // text/plain avoids CORS preflight
-      body:JSON.stringify({action:'save', store, data})
+      body
     });
-    return true;
+    return pushedHash;
   }catch(e){
     syncLastError=e.message||'Network error';
     return false;
@@ -1154,10 +1358,15 @@ async function runSync(force){
   if(stores.length===0){syncInFlight=false;renderSyncBadge();return;}
   let allOk=true;
   for(const s of stores){
-    const ok=await _pushOneStore(s);
-    if(ok){delete syncDirty[s];}
+    const pushed=await _pushOneStore(s);
+    if(pushed){
+      syncHashes[s]=pushed;
+      // v7.4: an edit made while this push was on its way keeps the table pending
+      if(_storeHash(s)===pushed)delete syncDirty[s];
+    }
     else{allOk=false;break;}
   }
+  try{localStorage.setItem('pc_sync_hashes',JSON.stringify(syncHashes));}catch{}
   if(allOk){
     syncLastOk=new Date().toISOString();
     localStorage.setItem(SYNC_KEY_LASTOK,syncLastOk);
@@ -1176,7 +1385,8 @@ async function syncNow(force){
     if(!confirm('Force-push ALL data to Google Sheets? This OVERWRITES every tab on the sheet with your current local data. Use only if you are certain local is the canonical version.'))return;
     SYNC_STORES.forEach(s=>syncDirty[s]=true);
   }else{
-    SYNC_STORES.forEach(s=>syncDirty[s]=true);
+    SYNC_STORES.forEach(s=>{if(_storeHash(s)!==syncHashes[s])syncDirty[s]=true;});
+    if(!Object.keys(syncDirty).length){toast('Everything is already synced');renderSyncBadge();return;}
   }
   toast('Syncing to Google Sheets…','i');
   await runSync(force);
@@ -1207,6 +1417,7 @@ async function restoreFromSheet(){
     if(Array.isArray(d.nmos)){nmos=d.nmos;restored++;}
     if(Array.isArray(d.mrReminders)){mrReminders=d.mrReminders;restored++;}
     if(Array.isArray(d.groups)){groups=d.groups;restored++;}
+    normalizeLoadedData();
     saveAll();
     refreshAllViews();
     updateDataSummary();
@@ -1245,14 +1456,17 @@ function renderSyncBadge(){
 function downloadBackup(){
   const data={
     _version:'pc_v3', _date:new Date().toISOString(),
-    drugs, mrs, pharmas, visits, stock, sales, pos, nmos, mrReminders, groups
+    drugs, mrs, pharmas, visits, stock, sales, pos, nmos, mrReminders, groups,
+    // v7: include audit trail and queue-suppression data so a restored backup
+    // doesn't lose duplicate-MR flags or re-show already-actioned MR submissions.
+    mrFlags, approvedSubs, rejectedSubs
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download='pharmacom_backup_'+tod()+'.json';
   a.click();
-  try{localStorage.setItem(LS_LASTBACKUP,new Date().toISOString().split('T')[0]);}catch{}
+  try{localStorage.setItem(LS_LASTBACKUP,_loc(new Date()));}catch{}
   const el=document.getElementById('backup-info');
   if(el)el.textContent='Backup saved — '+drugs.length+' drugs, '+mrs.length+' MRs, '+visits.length+' visits, '+pharmas.length+' companies.';
   toast('Backup downloaded');
@@ -1275,6 +1489,11 @@ function restoreBackup(e){
       if(data.nmos)nmos=data.nmos;
       if(data.mrReminders)mrReminders=data.mrReminders;
       if(data.groups&&data.groups.length)groups=data.groups;
+      // v7 additions — pre-v7 backups won't have these, so default to empty
+      if(Array.isArray(data.mrFlags))mrFlags=data.mrFlags; else mrFlags=[];
+      if(Array.isArray(data.approvedSubs))approvedSubs=data.approvedSubs; else approvedSubs=[];
+      if(Array.isArray(data.rejectedSubs))rejectedSubs=data.rejectedSubs; else rejectedSubs=[];
+      normalizeLoadedData();normalizeSubmissions(approvedSubs);normalizeSubmissions(rejectedSubs);
       saveAll();
       refreshAllViews();
       document.getElementById('restore-out').innerHTML='<span style="color:var(--accent)">✓ Restored — '+drugs.length+' drugs, '+mrs.length+' MRs, '+visits.length+' visits loaded.</span>';
@@ -1325,6 +1544,7 @@ function recoverOldData(){
   if(found.nmos&&found.nmos.length)nmos=found.nmos;
   if(found.mrReminders&&found.mrReminders.length)mrReminders=found.mrReminders;
   if(found.groups&&found.groups.length)groups=found.groups;
+  normalizeLoadedData();
   saveAll();
   refreshAllViews();
   out.innerHTML='<span style="color:var(--accent)">✓ Recovered from key "<b>'+foundKey+'</b>": '+counts.join(', ')+'</span>';
@@ -1335,7 +1555,7 @@ function showRawLS(){
   const out=document.getElementById('recover-out');
   const keys=[];
   for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
-  out.innerHTML='<b>All localStorage keys in this browser ('+keys.length+'):</b><br><code style="font-size:11px;display:block;margin-top:6px;background:var(--surface2);padding:8px;border-radius:6px">'+keys.join('<br>')||'(empty)'+'</code>';
+  out.innerHTML='<b>All localStorage keys in this browser ('+keys.length+'):</b><br><code style="font-size:11px;display:block;margin-top:6px;background:var(--surface2);padding:8px;border-radius:6px">'+(keys.map(esc).join('<br>')||'(empty)')+'</code>';
 }
 function updateDataSummary(){
   const el=document.getElementById('data-summary');if(!el)return;
@@ -1418,15 +1638,17 @@ function refreshAllViews(){
   populateGroupSelects();popPharmaSelects();popMRSelects();popDrugSelects();
   renderPharmas();renderMRs();renderDrugs();renderVisits();renderMRReminders();
   renderStock();renderSales();renderPOs();renderPharmNotes();renderNMOs();updDash();
+  if(window.enhanceAllSelects)enhanceAllSelects();
 }
 
 // =========== INIT ===========
-const tod=()=>new Date().toISOString().split('T')[0];
-const curMon=()=>new Date().toISOString().slice(0,7);
+const tod=()=>_loc(new Date());
+const curMon=()=>tod().slice(0,7);
 // Display-friendly date: "26 Apr 2026" — accepts YYYY-MM-DD or anything Date can parse
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmtDate(d){
   if(!d)return '';
+  const _k=dk(d);if(_k)d=_k;
   if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)){
     const [y,m,da]=d.split('-');
     return parseInt(da,10)+' '+MONTHS[parseInt(m,10)-1]+' '+y;
@@ -1438,13 +1660,24 @@ function fmtDate(d){
 // Day diff (a - b), both YYYY-MM-DD strings
 function dayDiff(a,b){
   if(!a||!b)return 0;
-  const da=new Date(a),db=new Date(b);
+  const da=new Date(dk(a)||a),db=new Date(dk(b)||b);
   return Math.round((da-db)/864e5);
 }
 // Uppercase, preserves null/undefined
 function toUpr(s){return (s==null)?s:String(s).toUpperCase();}
 // Load persisted data before rendering
 loadAll();
+loadProcessedSubIds();
+loadSubDecisions();
+loadPendingStatusUpdates();
+loadRestoredSubs();
+// v7.2: retry any sheet status updates that failed in a previous session
+setTimeout(()=>{if(gsURL)flushStatusUpdates();},2000);
+
+// v7.2: visible build stamp in console so you can confirm which version is loaded.
+// If you see anything other than 7.2 here, your browser is caching an old file —
+// hard-refresh (Ctrl+Shift+R / Cmd+Shift+R) or download the fresh file.
+try{console.log('%cPharmaCom v7.4 loaded — bug-fix release','background:#1a7a56;color:#fff;padding:2px 8px;border-radius:3px;font-weight:600');}catch{}
 document.getElementById('v-date').value=tod();
 document.getElementById('st-since').value=tod();
 document.getElementById('sl-month').value=curMon();
@@ -1453,6 +1686,129 @@ document.getElementById('rem-date').value=tod();
 // Render everything from loaded data
 populateGroupSelects();popPharmaSelects();popMRSelects();popDrugSelects();
 renderPharmas();renderMRs();renderDrugs();renderMRReminders();updDash();
+// v7.4: check the MR queue quietly a few seconds after opening, so the dashboard count is fresh
+setTimeout(()=>{try{if(gsURL)fetchSubmissions(true);}catch{}},4000);
+
+// ============================================================
+// v7.3: SEARCHABLE TYPE-AHEAD DROPDOWNS + ALPHABETICAL LISTS
+// Wraps existing <select> elements with a filter-as-you-type box.
+// The native <select> stays in the DOM and keeps working, so all
+// existing .value reads/writes and onchange handlers are untouched.
+// ============================================================
+(function(){
+  const nativeValue=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  const esc=s=>(''+s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const lbl=o=>(o.textContent||'').trim();
+
+  function highlight(text,f){
+    if(!f)return esc(text);
+    const i=text.toLowerCase().indexOf(f);
+    if(i<0)return esc(text);
+    return esc(text.slice(0,i))+'<span class="ss-hl">'+esc(text.slice(i,i+f.length))+'</span>'+esc(text.slice(i+f.length));
+  }
+
+  function enhanceSelect(sel){
+    if(!sel||sel.dataset.ssEnhanced)return;
+    sel.dataset.ssEnhanced='1';
+    const inFgroup=!!sel.closest('.fgroup');
+
+    const wrap=document.createElement('div');
+    wrap.className='ss-wrap';
+    if(!inFgroup){wrap.style.display='inline-block';wrap.style.width='180px';wrap.style.verticalAlign='middle';}
+    sel.parentNode.insertBefore(wrap,sel);
+    wrap.appendChild(sel);
+    sel.style.display='none';
+
+    const input=document.createElement('input');
+    input.type='text';input.className='ss-input';input.autocomplete='off';input.spellcheck=false;
+    const ph=(sel.options[0]&&sel.options[0].value==='')?lbl(sel.options[0]):'Type to search…';
+    input.placeholder=ph;
+    wrap.appendChild(input);
+
+    const caret=document.createElement('span');caret.className='ss-caret';caret.textContent='▾';wrap.appendChild(caret);
+    const list=document.createElement('div');list.className='ss-list';wrap.appendChild(list);
+
+    let items=[],activeIdx=-1;
+
+    function displayForValue(){
+      const v=nativeValue.get.call(sel);
+      return v===''?'':v;
+    }
+    function syncInput(){input.value=displayForValue();}
+
+    function buildList(filter){
+      list.innerHTML='';items=[];
+      const f=(filter||'').trim().toLowerCase();
+      let count=0;
+      for(const o of sel.options){
+        const val=o.value,label=lbl(o),isPh=(val==='');
+        if(f && !(val+' '+label).toLowerCase().includes(f))continue;
+        const it=document.createElement('div');
+        it.className='ss-item'+(isPh?' ss-placeholder':'');
+        it.innerHTML=highlight(label||(isPh?'—':val),f);
+        it.addEventListener('mousedown',e=>{e.preventDefault();commit(val);});
+        list.appendChild(it);
+        items.push({value:val,el:it});count++;
+      }
+      if(!count){const e=document.createElement('div');e.className='ss-item ss-empty';e.textContent='No matches';list.appendChild(e);}
+      activeIdx=-1;
+    }
+    function open(filter){buildList(filter);list.classList.add('open');}
+    function close(){list.classList.remove('open');}
+    function commit(val){
+      sel.value=val;                                   // setter below syncs the input
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      syncInput();close();input.blur();
+    }
+    function setActive(i){
+      items.forEach(x=>x.el.classList.remove('ss-active'));
+      if(i>=0&&i<items.length){activeIdx=i;items[i].el.classList.add('ss-active');items[i].el.scrollIntoView({block:'nearest'});}
+      else activeIdx=-1;
+    }
+
+    input.addEventListener('focus',()=>{open('');});
+    input.addEventListener('click',()=>{if(!list.classList.contains('open'))open(input.value);});
+    input.addEventListener('input',()=>{open(input.value);});
+    input.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'){e.preventDefault();if(!list.classList.contains('open'))open(input.value);setActive(Math.min(activeIdx+1,items.length-1));}
+      else if(e.key==='ArrowUp'){e.preventDefault();setActive(Math.max(activeIdx-1,0));}
+      else if(e.key==='Enter'){if(list.classList.contains('open')){e.preventDefault();if(activeIdx>=0)commit(items[activeIdx].value);else if(items.length)commit(items[0].value);}}
+      else if(e.key==='Escape'){close();syncInput();input.blur();}
+    });
+    input.addEventListener('blur',()=>{setTimeout(()=>{close();syncInput();},150);});
+
+    // keep the visible box in sync when code sets select.value programmatically
+    Object.defineProperty(sel,'value',{
+      configurable:true,
+      get(){return nativeValue.get.call(this);},
+      set(v){nativeValue.set.call(this,v);syncInput();}
+    });
+
+    syncInput();
+  }
+
+  const SS_IDS=['dm-co','mr-co','dm-mr','v-mr','rem-mr','vmr-sel','vhist-mr-filter','qr-mr-sel','st-drug','sl-drug','po-drug','sl-fdrug'];
+  window.enhanceAllSelects=function(){
+    SS_IDS.forEach(id=>{const el=document.getElementById(id);if(el)enhanceSelect(el);});
+    document.querySelectorAll('select[id^="vdr-brand-"]').forEach(enhanceSelect);
+  };
+  window.enhanceSelectById=function(id){const el=document.getElementById(id);if(el)enhanceSelect(el);};
+
+  // suggestion lists for the free-text name fields (company / MR / brand / generic)
+  window.refreshDatalists=function(){
+    const mk=(id,vals)=>{
+      let dl=document.getElementById(id);
+      if(!dl){dl=document.createElement('datalist');dl.id=id;document.body.appendChild(dl);}
+      dl.innerHTML=[...new Set(vals.filter(Boolean))].sort((a,b)=>(''+a).localeCompare(''+b)).map(v=>`<option value="${esc(v)}">`).join('');
+    };
+    try{mk('dl-companies',pharmas.map(p=>p.name));}catch(e){}
+    try{mk('dl-mrs',mrs.map(m=>m.name));}catch(e){}
+    try{mk('dl-brands',drugs.map(d=>d.brand));}catch(e){}
+    try{mk('dl-generics',drugs.map(d=>d.gen));}catch(e){}
+  };
+})();
+enhanceAllSelects();
+refreshDatalists();
 
 // =========== NAV ===========
 function nav(id,el){
@@ -1465,7 +1821,8 @@ function nav(id,el){
   if(id==='pharmacist')renderPharmNotes();
   if(id==='benefits')renderNMOs();
   if(id==='visits')renderVisits();
-  if(id==='backup')updateDataSummary();
+  if(id==='backup'){updateDataSummary();renderTidyInfo();}
+  if(id==='bookings')loadBookingFrame(false);
   if(id==='mrportal'){if(gsURL)fetchSubmissions(true); ensureQueuePolling(); renderSyncSettings();}
 }
 function itab(id,el){
@@ -1483,19 +1840,284 @@ function itab(id,el){
 
 // =========== TOAST ===========
 function toast(msg,type='s'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.getElementById('tc').appendChild(t);setTimeout(()=>t.remove(),3200);}
+// v7.2: toast with an Undo button — visible for `ms` (default 10s, matching the
+// Undo window before the sheet status update is sent).
+function toastUndo(msg,onUndo,ms){
+  const t=document.createElement('div');t.className='toast i';
+  const span=document.createElement('span');span.textContent=msg;
+  const btn=document.createElement('button');
+  btn.textContent='↩ Undo';
+  btn.style.cssText='margin-left:10px;padding:3px 10px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font-size:12px;font-weight:600;cursor:pointer';
+  btn.onclick=()=>{t.remove();try{onUndo();}catch(e){toast('Undo failed: '+e.message,'e');}};
+  t.appendChild(span);t.appendChild(btn);
+  document.getElementById('tc').appendChild(t);
+  setTimeout(()=>t.remove(),ms||10000);
+}
 function closeMo(id){document.getElementById(id).classList.remove('open');}
+
+// =========== FLOATING DUPLICATE MODAL (v6) ===========
+// Reusable floating panel that replaces confirm() popups for company / MR / drug / group duplicates.
+// Usage: showDupeModal({title, body, buttons:[{label, cls, action}, ...]})
+function showDupeModal(opts){
+  const panel=document.getElementById('dupe-panel');
+  document.getElementById('dupe-title').textContent=opts.title||'Duplicate Detected';
+  document.getElementById('dupe-body').innerHTML=opts.body||'';
+  const actEl=document.getElementById('dupe-actions');
+  actEl.innerHTML='';
+  (opts.buttons||[]).forEach((b,i)=>{
+    const btn=document.createElement('button');
+    btn.className='btn btn-sm '+(b.cls||'');
+    btn.textContent=b.label;
+    btn.onclick=()=>{closeDupeModal();if(typeof b.action==='function')b.action();};
+    actEl.appendChild(btn);
+  });
+  panel.classList.add('open');
+}
+function closeDupeModal(){document.getElementById('dupe-panel').classList.remove('open');}
+
+// =========== PROCESSED SUBMISSION IDS (v6) ===========
+// Locally-tracked IDs of submissions already approved/completed/rejected on this device.
+// Prevents fetchSubmissions() from re-showing them while the Google Sheet status update is in flight.
+const LS_PROCESSED_SUBS='pharmacom_processed_subs';
+let _processedSubIds=new Set();
+function loadProcessedSubIds(){
+  try{
+    const raw=localStorage.getItem(LS_PROCESSED_SUBS);
+    if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))_processedSubIds=new Set(arr);}
+  }catch{}
+}
+function saveProcessedSubIds(){
+  try{localStorage.setItem(LS_PROCESSED_SUBS,JSON.stringify([..._processedSubIds]));}catch{}
+}
+// Helper: get a stable string ID from a submission (handles number/string/missing ID).
+// If the submission lacks a Submission ID/id, deterministically hash distinguishing fields so
+// the same submission always produces the same synthetic ID across re-fetches.
+function _subId(s){
+  if(!s||typeof s!=='object')return String(s||'');
+  const real=s['Submission ID']||s.id;
+  if(real!=null && real!=='')return String(real);
+  const sig=[s['MR Name']||s.mr||'',s['Visit Date']||s.date||'',s['Mobile']||s.mob||'',(s['Drugs JSON']||s.drugs||'').slice(0,80)].join('|');
+  if(!sig.replace(/\|/g,''))return ''; // truly empty submission — no stable id possible
+  let h=0;for(let i=0;i<sig.length;i++){h=((h<<5)-h+sig.charCodeAt(i))|0;}
+  return 'LOCAL_'+Math.abs(h).toString(36);
+}
+function isSubProcessed(s){
+  const sid=_subId(s);
+  return sid && _processedSubIds.has(sid);
+}
+// Mark a submission processed by ID (string), AND re-filter the submissions[] array
+// so the entry is guaranteed gone from the queue regardless of ID-equality quirks.
+function markSubProcessed(id){
+  if(id!=null && id!=='')_processedSubIds.add(String(id));
+  // Defensive: re-filter the live submissions array using the Set itself.
+  // This catches type mismatches (number vs string Submission ID) and LOCAL_<ts> fallback churn.
+  if(typeof submissions!=='undefined' && Array.isArray(submissions)){
+    submissions=submissions.filter(s=>!isSubProcessed(s));
+  }
+  saveProcessedSubIds();
+}
+// Escape hatch: clear the local suppression cache (e.g. after a wrong Mark Complete)
+function clearProcessedSubIds(){
+  if(!_processedSubIds.size){toast('No suppressed submissions to clear');return;}
+  if(!confirm('Clear local suppression cache? Any submissions you previously approved/completed/rejected will reappear from the sheet on next refresh (until the sheet itself updates their status).'))return;
+  _processedSubIds.clear();
+  saveProcessedSubIds();
+  toast('Suppression cache cleared');
+  if(gsURL)fetchSubmissions(false);
+}
+
+// =========== SUB-DECISIONS PERSISTENCE (v7) ===========
+// Per-drug decisions (yes / maybe / promised / no) made in the Approval Queue are kept
+// in localStorage so that a refresh mid-triage doesn't lose what the doctor already set.
+// Cleared automatically when a submission is approved/completed/rejected.
+const LS_SUB_DECISIONS='pharmacom_sub_decisions';
+function loadSubDecisions(){
+  try{
+    const raw=localStorage.getItem(LS_SUB_DECISIONS);
+    if(!raw)return;
+    const obj=JSON.parse(raw);
+    if(obj && typeof obj==='object' && !Array.isArray(obj))subDecisions=obj;
+  }catch{}
+}
+function saveSubDecisions(){
+  try{localStorage.setItem(LS_SUB_DECISIONS,JSON.stringify(subDecisions));}catch{}
+}
+function clearSubDecisionsFor(subId){
+  if(subId && subDecisions[subId]){
+    delete subDecisions[subId];
+    saveSubDecisions();
+  }
+}
+
+// =========== PENDING SHEET STATUS UPDATES (v7.2) ===========
+// Every approve/complete/reject now goes through a persistent retry queue instead
+// of a single fire-and-forget GET. If the Apps Script call fails (offline, stale
+// deployment, flaky network) the update is retried on every poll until the sheet
+// confirms — so items can no longer resurrect on another device because the sheet
+// silently stayed "pending".
+const LS_PENDING_STATUS='pharmacom_pending_status_updates';
+let _pendingStatusUpdates=[];
+function loadPendingStatusUpdates(){
+  try{
+    const raw=localStorage.getItem(LS_PENDING_STATUS);
+    if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))_pendingStatusUpdates=arr;}
+  }catch{}
+}
+function savePendingStatusUpdates(){
+  try{localStorage.setItem(LS_PENDING_STATUS,JSON.stringify(_pendingStatusUpdates));}catch{}
+}
+// Queue a status update. delayMs creates the Undo window: nothing is sent to the
+// sheet until the window passes, so Undo can cancel cleanly with zero remote effects.
+function queueStatusUpdate(id, params, delayMs){
+  if(!id)return;
+  const qs=new URLSearchParams({...params,id:String(id)}).toString();
+  _pendingStatusUpdates=_pendingStatusUpdates.filter(u=>u.id!==String(id)); // one in-flight update per id
+  _pendingStatusUpdates.push({id:String(id),qs,ts:Date.now(),notBefore:Date.now()+(delayMs||0)});
+  savePendingStatusUpdates();
+  if(delayMs){setTimeout(()=>flushStatusUpdates(),delayMs+500);}
+  else flushStatusUpdates();
+}
+function cancelStatusUpdate(id){
+  const before=_pendingStatusUpdates.length;
+  _pendingStatusUpdates=_pendingStatusUpdates.filter(u=>u.id!==String(id));
+  if(_pendingStatusUpdates.length!==before)savePendingStatusUpdates();
+}
+function isStatusPending(id){
+  return _pendingStatusUpdates.some(u=>u.id===String(id));
+}
+let _flushInFlight=false;
+async function flushStatusUpdates(){
+  if(!gsURL||_flushInFlight||!_pendingStatusUpdates.length)return;
+  _flushInFlight=true;
+  const now=Date.now();
+  for(const u of [..._pendingStatusUpdates]){
+    if(u.notBefore&&now<u.notBefore)continue; // still inside the Undo window
+    try{
+      const r=await fetch(gsURL+'?'+u.qs,{cache:'no-store'});
+      if(r.ok){
+        _pendingStatusUpdates=_pendingStatusUpdates.filter(x=>x!==u);
+        savePendingStatusUpdates();
+      }
+    }catch{/* stays queued; retried on next poll */}
+  }
+  _flushInFlight=false;
+  // refresh "sheet update pending" chips in Decision History if visible
+  if(typeof renderApproved==='function')try{renderApproved();}catch{}
+}
+
+// =========== LOCALLY-RESTORED SUBMISSIONS (v7.2) ===========
+// "Restore to queue" / Undo can bring back an item the sheet already marked
+// approved/rejected. Those items live here so fetchSubmissions keeps showing them
+// in the queue (and keeps them OUT of approvedSubs) until you act on them again.
+const LS_RESTORED_SUBS='pharmacom_restored_subs';
+let restoredSubs=[];
+function loadRestoredSubs(){
+  try{
+    const raw=localStorage.getItem(LS_RESTORED_SUBS);
+    if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))restoredSubs=arr;}
+  }catch{}
+}
+function saveRestoredSubs(){
+  try{localStorage.setItem(LS_RESTORED_SUBS,JSON.stringify(restoredSubs));}catch{}
+}
+function addRestoredSub(s){
+  const sid=_subId(s);
+  if(!sid)return;
+  restoredSubs=restoredSubs.filter(x=>_subId(x)!==sid);
+  const clean={...s};
+  delete clean.approvedOn;delete clean.completedOnly;delete clean.rejectedOn;delete clean.rejectReason;
+  delete clean._kind;delete clean._decidedOn;
+  clean['Status']='pending';if('status' in clean)clean.status='pending';
+  restoredSubs.push(clean);
+  saveRestoredSubs();
+}
+function removeRestoredSub(sid){
+  if(!sid)return;
+  const before=restoredSubs.length;
+  restoredSubs=restoredSubs.filter(x=>_subId(x)!==String(sid));
+  if(restoredSubs.length!==before)saveRestoredSubs();
+}
+function isRestoredSub(sid){return restoredSubs.some(x=>_subId(x)===String(sid));}
+
+// =========== SUBMISSION NORMALIZATION (v7.1) ===========
+// Apps Script returns mixed types for sheet cells: numeric Mobile fields come back
+// as Number, date cells come back as Date objects (or sometimes ISO strings),
+// numeric IDs come back as Number, and so on. Calling .trim() on a Number or
+// .slice() on a Date crashes the entire approval flow silently. This helper runs
+// ONCE per submission as it enters our world (fetch, JSON-parse, restore from
+// localStorage), coercing the well-known string-shaped fields to safe strings.
+// After this, every downstream consumer (autoSaveMRProfile, approveSubmission,
+// renderQueue, renderApproved, _subId) can treat them as strings without guards.
+const _SUB_STRING_FIELDS=[
+  'MR Name','Company','Division','Mobile','Email','Territory',
+  'Visit Date','Next Visit','General Notes','Submission ID',
+  'Timestamp','Status','Drugs JSON','NMOs JSON',
+  // also normalize the lowercase/legacy aliases that the code reads with `||`
+  'mr','co','div','mob','email','terr','date','next','notes','id','submitted','drugs','nmos','status'
+];
+const _SUB_DATE_FIELDS={'Visit Date':1,'Next Visit':1,date:1,next:1};
+function normalizeSubmission(s){
+  if(!s||typeof s!=='object')return s;
+  _SUB_STRING_FIELDS.forEach(k=>{
+    const v=s[k];
+    if(v==null){return;}
+    // v7.4: MR forms are public, so strip < and > (stops a typed script running on this page)
+    // and store dates in one format (YYYY-MM-DD) from the moment they arrive.
+    if(typeof v==='string'){
+      let t=v.replace(/[<>]/g,'');
+      if(_SUB_DATE_FIELDS[k]&&t.trim()){const d=dk(t);if(d)t=d;}
+      if(k==='Submission ID'||k==='id')t=t.replace(/[^A-Za-z0-9_\-.:]/g,'');
+      s[k]=t;return;
+    }
+    if(v instanceof Date){
+      // Date-shaped fields → YYYY-MM-DD; everything else → full ISO
+      if(k==='Visit Date'||k==='Next Visit'||k==='date'||k==='next'){
+        try{s[k]=dk(v);}catch{s[k]='';}
+      } else {
+        try{s[k]=v.toISOString();}catch{s[k]='';}
+      }
+      return;
+    }
+    if(typeof v!=='string')s[k]=String(v).replace(/[<>]/g,'');
+  });
+  // Approval/rejection metadata we add ourselves
+  if(s.approvedOn instanceof Date){try{s.approvedOn=s.approvedOn.toISOString().slice(0,10);}catch{s.approvedOn='';}}
+  if(s.rejectedOn instanceof Date){try{s.rejectedOn=s.rejectedOn.toISOString().slice(0,10);}catch{s.rejectedOn='';}}
+  if(s.rejectReason!=null && typeof s.rejectReason!=='string')s.rejectReason=String(s.rejectReason);
+  return s;
+}
+function normalizeSubmissions(arr){
+  if(!Array.isArray(arr))return arr;
+  arr.forEach(normalizeSubmission);
+  return arr;
+}
 
 // =========== GROUPS ===========
 function addGroup(){
   const n=document.getElementById('new-grp-name').value.trim();
   if(!n){toast('Enter group name','e');return;}
-  if(!groups.includes(n)){groups.push(n);groups.sort((a,b)=>a.localeCompare(b));populateGroupSelects();saveAll();toast('Group added: '+n);}
+  // v6: floating panel if group already exists (case-insensitive)
+  const existing=groups.find(g=>g.toLowerCase()===n.toLowerCase());
+  if(existing){
+    showDupeModal({
+      title:'Drug group already exists',
+      body:`Group "<b>${existing}</b>" is already in your group list. No need to add it again — pick it from the Group dropdown when adding a drug.`,
+      buttons:[
+        {label:'OK', cls:'btn-p'}
+      ]
+    });
+    document.getElementById('new-grp-name').value='';
+    closeMo('grp-modal');
+    return;
+  }
+  groups.push(n);groups.sort((a,b)=>a.localeCompare(b));
+  populateGroupSelects();saveAll();toast('Group added: '+n);
   document.getElementById('new-grp-name').value='';
   closeMo('grp-modal');
 }
 function populateGroupSelects(){
   const sortedGroups=[...groups].sort((a,b)=>a.localeCompare(b));
-  const opts=sortedGroups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  const opts=sortedGroups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
   ['dm-grp','fg-grp','pn-grp','rep-grp'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     const v=el.value;
@@ -1511,8 +2133,22 @@ function addPharma(){
   if(!n){toast('Company name required','e');return;}
   const dup=pharmas.find(p=>p.name.toLowerCase()===n.toLowerCase());
   if(dup){
-    if(!confirm('⚠ Company "'+dup.name+'" already exists.\n\nAdd anyway as a duplicate? (Cancel = stop)'))return;
+    // v6: floating duplicate panel instead of confirm()
+    showDupeModal({
+      title:'Company already exists',
+      body:`Company "<b>${dup.name}</b>" is already in Pharma Master.<br>
+            <span style="color:var(--text3);font-size:12px">Division: ${dup.div||'—'} · Distributor: ${dup.dist||'—'} · Status: ${dup.status||'active'}</span>
+            <div style="margin-top:8px">Do you want to add it anyway as a duplicate?</div>`,
+      buttons:[
+        {label:'Proceed Anyway', cls:'btn-p', action:()=>_addPharmaCommit(n)},
+        {label:'Cancel', cls:''}
+      ]
+    });
+    return;
   }
+  _addPharmaCommit(n);
+}
+function _addPharmaCommit(n){
   pharmas.push({id:Date.now(),name:n,div:document.getElementById('pc-div').value.trim(),reg:document.getElementById('pc-reg').value.trim(),dist:document.getElementById('pc-dist').value.trim(),notes:document.getElementById('pc-notes').value.trim(),status:document.getElementById('pc-status').value,blReason:document.getElementById('pc-bl').value.trim()});
   ['pc-name','pc-div','pc-reg','pc-dist','pc-notes','pc-bl'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('pc-status').value='active';document.getElementById('bl-row').style.display='none';
@@ -1522,9 +2158,9 @@ function renderPharmas(q=''){
   const today=tod();
   const list=pharmas.filter(p=>!q||p.name.toLowerCase().includes(q.toLowerCase()));
   document.getElementById('pharma-tb').innerHTML=list.map(p=>{
-    const coVisits=visits.filter(v=>v.co===p.name).sort((a,b)=>b.date.localeCompare(a.date));
+    const coVisits=visits.filter(v=>sameName(v.co,p.name)).sort((a,b)=>dkCmp(b.date,a.date));
     const lastV=coVisits[0];
-    const isToday=lastV&&lastV.date===today;
+    const isToday=lastV&&dk(lastV.date)===today;
     return`<tr class="${p.status==='blacklisted'?'bl-row':''}">
     <td><b>${p.name}</b>${p.blReason?`<div style="font-size:11px;color:var(--red)">${p.blReason}</div>`:''}</td>
     <td>${p.div||'—'}</td><td>${p.dist||'—'}</td>
@@ -1559,16 +2195,28 @@ function addMR(){
   // Duplicate detection — name match, mobile match, or same name+co
   const nLow=n.toLowerCase();
   const dupName=mrs.find(m=>m.name.toLowerCase()===nLow);
-  const dupMob=mob?mrs.find(m=>m.mob&&m.mob===mob):null;
+  const dupMob=mob?mrs.find(m=>m.mob&&normMob(m.mob)===normMob(mob)):null;
   const dupNameCo=co?mrs.find(m=>m.name.toLowerCase()===nLow&&m.co===co):null;
   if(dupName||dupMob||dupNameCo){
-    let msg='⚠ Possible duplicate MR detected:\n\n';
-    if(dupName)msg+='• Same name: '+dupName.name+(dupName.co?' ('+dupName.co+')':'')+'\n';
-    if(dupMob&&dupMob!==dupName)msg+='• Same mobile: '+dupMob.name+' ('+dupMob.mob+')\n';
-    if(dupNameCo&&dupNameCo!==dupName)msg+='• Same name + company: '+dupNameCo.name+'\n';
-    msg+='\nAdd anyway?';
-    if(!confirm(msg))return;
+    // v6: floating duplicate panel instead of confirm()
+    let bodyParts=['Possible duplicate detected:'];
+    if(dupName)bodyParts.push(`<div style="margin-top:6px">• <b>Same name:</b> ${dupName.name}${dupName.co?' ('+dupName.co+')':''}</div>`);
+    if(dupMob && dupMob!==dupName)bodyParts.push(`<div>• <b>Same mobile:</b> ${dupMob.name} (${dupMob.mob})</div>`);
+    if(dupNameCo && dupNameCo!==dupName)bodyParts.push(`<div>• <b>Same name + company:</b> ${dupNameCo.name}</div>`);
+    bodyParts.push('<div style="margin-top:8px">Do you want to add this MR anyway?</div>');
+    showDupeModal({
+      title:'Possible duplicate MR',
+      body:bodyParts.join(''),
+      buttons:[
+        {label:'Proceed Anyway', cls:'btn-p', action:()=>_addMRCommit(n,co,div,mob,email)},
+        {label:'Cancel', cls:''}
+      ]
+    });
+    return;
   }
+  _addMRCommit(n,co,div,mob,email);
+}
+function _addMRCommit(n,co,div,mob,email){
   mrs.push({id:Date.now(),name:n,co,div,mob,email,terr:document.getElementById('mr-terr').value.trim()});
   ['mr-name','mr-div','mr-mob','mr-email','mr-terr'].forEach(id=>document.getElementById(id).value='');
   renderMRs();popMRSelects();saveAll();toast('MR added');
@@ -1584,12 +2232,12 @@ function addMRReminder(){
 }
 function renderMRReminders(){
   const today=tod();
-  const list=mrReminders.filter(r=>!r.done).sort((a,b)=>a.date>b.date?1:-1);
+  const list=mrReminders.filter(r=>!r.done).sort((a,b)=>dkCmp(a.date,b.date));
   document.getElementById('rem-list').innerHTML=list.length?list.map(r=>{
-    const diff=Math.ceil((new Date(r.date)-new Date())/864e5);
+    const diff=daysFromToday(r.date);
     const cls=diff<=0?'due':diff<=7?'soon':'';
     return`<div class="ri ${cls}" style="display:flex;justify-content:space-between;align-items:flex-start">
-      <div><div style="font-weight:500;font-size:13px">${r.mr}</div><div style="font-size:12px;margin-top:2px">${r.note}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${fmtDate(r.date)} ${diff<=0?'(Overdue)':diff===0?'(Today)':'('+diff+'d)'}</div></div>
+      <div><div style="font-weight:500;font-size:13px">${r.mr}</div><div style="font-size:12px;margin-top:2px">${r.note}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${fmtDate(r.date)} ${diff<0?'(Overdue by '+(-diff)+'d)':diff===0?'(Today)':'(in '+diff+'d)'}</div></div>
       <button class="btn btn-xs btn-p" onclick="doneReminder(${r.id})">Done</button>
     </div>`;
   }).join(''):'<p style="color:var(--text3);font-size:13px">No reminders</p>';
@@ -1598,27 +2246,47 @@ function doneReminder(id){const r=mrReminders.find(x=>x.id===id);if(r)r.done=tru
 function renderMRs(){
   const el=document.getElementById('mr-tb');if(!el)return;
   const today=tod();
-  el.innerHTML=mrs.map(m=>{
-    const mrVisits=visits.filter(v=>v.mr===m.name).sort((a,b)=>b.date.localeCompare(a.date));
+  // v6: search filter — matches by MR name, company, mobile, or any drug brand/generic assigned to that MR
+  const qEl=document.getElementById('mr-search');
+  const q=(qEl?qEl.value:'').trim().toLowerCase();
+  const list=q?mrs.filter(m=>{
+    if((m.name||'').toLowerCase().includes(q))return true;
+    if((m.co||'').toLowerCase().includes(q))return true;
+    if((m.mob||'').toLowerCase().includes(q))return true;
+    // search by drugs assigned to this MR
+    const mrDrugs=drugs.filter(d=>d.mr===m.name);
+    return mrDrugs.some(d=>(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q));
+  }):mrs;
+  el.innerHTML=list.map(m=>{
+    const mrVisits=visits.filter(v=>sameName(v.mr,m.name)).sort((a,b)=>dkCmp(b.date,a.date));
     const lastVisit=mrVisits[0];
     // Next appt: prefer mr.suggestedNext (set on approval), else next from latest visit
     let nextDate='';
-    if(m.suggestedNext&&m.suggestedNext>=today)nextDate=m.suggestedNext;
+    if(m.suggestedNext&&dk(m.suggestedNext)>=today)nextDate=dk(m.suggestedNext);
     else{
-      const nv=visits.filter(v=>v.mr===m.name&&v.next&&v.next>=today).sort((a,b)=>a.next>b.next?1:-1)[0];
-      if(nv)nextDate=nv.next;
+      const nv=visits.filter(v=>sameName(v.mr,m.name)&&v.next&&dk(v.next)>=today).sort((a,b)=>dkCmp(a.next,b.next))[0];
+      if(nv)nextDate=dk(nv.next);
     }
-    const isToday=lastVisit&&lastVisit.date===today;
+    const isToday=lastVisit&&dk(lastVisit.date)===today;
     const recorded=mrVisits.length>0;
     const booked=!!nextDate;
+    // v6: highlight matching drug if search hit was via drug
+    let drugHit='';
+    if(q){
+      const mrDrugs=drugs.filter(d=>d.mr===m.name);
+      const hit=mrDrugs.find(d=>(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q));
+      if(hit && !((m.name||'').toLowerCase().includes(q) || (m.co||'').toLowerCase().includes(q) || (m.mob||'').toLowerCase().includes(q))){
+        drugHit=`<div style="margin-top:2px;font-size:10px;color:var(--text3)">↳ matched drug: <b style="color:var(--accent)">${hit.brand}</b>${hit.gen?' ('+hit.gen+')':''}</div>`;
+      }
+    }
     return`<tr>
-      <td><b>${m.name}</b>${recorded||booked?`<div style="margin-top:2px">${recorded?'<span class="badge bg" style="font-size:9px;padding:1px 5px;margin-right:3px">DATA RECORDED</span>':''}${booked?'<span class="badge bb" style="font-size:9px;padding:1px 5px">APPT BOOKED</span>':''}</div>`:''}</td>
+      <td><b>${m.name}</b>${recorded||booked?`<div style="margin-top:2px">${recorded?'<span class="badge bg" style="font-size:9px;padding:1px 5px;margin-right:3px">DATA RECORDED</span>':''}${booked?'<span class="badge bb" style="font-size:9px;padding:1px 5px">APPT BOOKED</span>':''}</div>`:''}${drugHit}</td>
       <td>${m.co||'—'}</td><td>${m.div||'—'}</td><td>${m.mob||'—'}</td>
       <td>${lastVisit?`<span class="badge ${isToday?'bg':'bgr'}">${isToday?'Today':fmtDate(lastVisit.date)}</span>`:'<span style="color:var(--text3);font-size:12px">No visits</span>'}</td>
       <td>${nextDate?`<span class="badge ba">${fmtDate(nextDate)}</span>`:'—'}</td>
       <td><button class="btn btn-xs btn-d" onclick="delMR(${m.id})">Del</button></td>
     </tr>`;
-  }).join('');
+  }).join('')||`<tr><td colspan="7" style="text-align:center;color:var(--text3);font-size:13px;padding:14px">${q?'No MRs match "'+esc(q)+'"':'No MRs added yet'}</td></tr>`;
 }
 function delMR(id){if(!confirm('Delete?'))return;mrs=mrs.filter(m=>m.id!==id);renderMRs();popMRSelects();saveAll();}
 function prefillMRco(){
@@ -1627,28 +2295,37 @@ function prefillMRco(){
   document.getElementById('v-co').value=m.co||'';
   document.getElementById('v-div').value=m.div||'';
 
-  // auto-fill next appointment
+  // v6: auto-fill VISIT DATE from MR's suggestedNext (the date the MR booked their visit on).
+  // suggestedNext semantically = THIS visit's scheduled date, not the next one.
+  const dateEl=document.getElementById('v-date');
+  if(dateEl && m.suggestedNext && dk(m.suggestedNext)){
+    // Always overwrite — picking an MR with a booked appointment means we want THAT date.
+    // v7.4: date inputs only accept YYYY-MM-DD, so long-format dates used to leave it blank.
+    dateEl.value=dk(m.suggestedNext);
+  }
+
+  // auto-fill next appointment ONLY from prior visits' .next field (not from suggestedNext, which
+  // belongs to v-date now). Keeps the "I missed logging this and the next appt was already set" flow.
   const nextEl=document.getElementById('v-next');
   if(nextEl&&!nextEl.value){
-    if(m.suggestedNext&&m.suggestedNext>=tod())nextEl.value=m.suggestedNext;
-    else{
-      const lastV=visits.filter(v=>v.mr===n&&v.next).sort((a,b)=>b.date.localeCompare(a.date))[0];
-      if(lastV&&lastV.next&&lastV.next>=tod())nextEl.value=lastV.next;
-    }
+    const lastV=visits.filter(v=>sameName(v.mr,n)&&v.next).sort((a,b)=>dkCmp(b.date,a.date))[0];
+    if(lastV&&lastV.next&&dk(lastV.next)>=tod())nextEl.value=dk(lastV.next);
   }
 
   // auto-load drugs from the last visit for this MR (drugs discussed, for easy re-log)
   // only if visit drug list is currently empty
   if(visitDrugRows.length===0){
     // find last visit or last approved submission for this MR
-    const lastSub=approvedSubs.filter(s=>(s['MR Name']||s.mr)===n).sort((a,b)=>(b['Visit Date']||b.date||'').localeCompare(a['Visit Date']||a.date||''))[0];
-    const lastVisit=visits.filter(v=>v.mr===n).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    // use whichever is more recent
+    const lastSub=approvedSubs.filter(s=>sameName(s['MR Name']||s.mr,n)).sort((a,b)=>dkCmp(b['Visit Date']||b.date,a['Visit Date']||a.date))[0];
+    const lastVisit=visits.filter(v=>sameName(v.mr,n)).sort((a,b)=>dkCmp(b.date,a.date))[0];
+    // use whichever is more recent (v7.4: the old code always preferred the submission)
     let drugsToLoad=[];
-    if(lastSub){
-      try{drugsToLoad=JSON.parse(lastSub['Drugs JSON']||lastSub.drugs||'[]');}catch{}
-    } else if(lastVisit){
+    const subDay=lastSub?dk(lastSub['Visit Date']||lastSub.date):'';
+    const visDay=lastVisit?dk(lastVisit.date):'';
+    if(lastVisit&&(!lastSub||visDay>=subDay)){
       drugsToLoad=lastVisit.drugs||[];
+    } else if(lastSub){
+      try{drugsToLoad=JSON.parse(lastSub['Drugs JSON']||lastSub.drugs||'[]');}catch{}
     }
     // auto-add drug rows for each drug from last visit
     if(drugsToLoad.length>0){
@@ -1722,8 +2399,9 @@ function toggleSch(){
   if(v==='lp')lbl.textContent='Reduction %';
 }
 function calcLanded(mrp,ptr,sch,sv,sf){
+  mrp=_num(mrp);ptr=_num(ptr);sv=_num(sv);sf=_num(sf);
   let b=ptr||(mrp*0.85);
-  if(sch==='lp'&&sv>0)b=b*(1-sv/100);
+  if(sch==='lp'&&sv>0)b=b*(1-Math.min(sv,100)/100);
   if(sch==='fq'&&sv>0){
     const freeQ=(sf&&sf>0)?sf:1;
     b=b*(sv/(sv+freeQ));
@@ -1763,32 +2441,92 @@ function addDrug(){
   const sv=parseFloat(document.getElementById('dm-sv').value)||0;
   const sf=parseFloat(document.getElementById('dm-sf').value)||1;
   const lo=parseFloat(document.getElementById('dm-land').value)||0;
+  const prob=schemeProblem(mrp,ptr,sch,sv,sf)||(lo<0?'Landed cost cannot be negative':'');
+  if(prob){toast(prob,'e');return;}
+  if(mrp>0&&ptr>mrp)toast('Note: PTR is higher than MRP — please check','i');
   const l=lo||calcLanded(mrp,ptr,sch,sv,sf);
-  // check if already exists — update instead
+  // v7.4: editing an existing drug (Edit button in the Drug List)
+  if(_editingDrugId!=null){
+    const ed=drugs.find(x=>String(x.id)===String(_editingDrugId));
+    const clash=drugs.find(x=>String(x.id)!==String(_editingDrugId)&&sameBrand(x.brand,brand));
+    if(ed&&!clash){_saveDrugEdit(ed,brand,grp,mrp,ptr,sch,sv,sf,l);return;}
+    if(clash){toast('Another drug is already called "'+clash.brand+'"','e');return;}
+  }
+  // check if already exists — show floating panel (v6) with Update / Add as new / Cancel
   const existing=drugs.find(x=>x.brand.toLowerCase()===brand.toLowerCase());
   if(existing){
-    const lines=['⚠ "'+brand+'" already exists in Drug Master.','',
-      '   Group: '+(existing.grp||'—'),
-      '   Company: '+(existing.co||'—'),
-      '   MRP: ₹'+(existing.mrp||0)+'  Landed: ₹'+(existing.landed||0)+'  Benefit: '+(existing.ben||0)+'%',
-      '','Update its details with the values you just entered? (Cancel = keep existing)'];
-    if(!confirm(lines.join('\n')))return;
-    existing.gen=document.getElementById('dm-gen').value.trim()||existing.gen;
-    existing.grp=grp;existing.co=document.getElementById('dm-co').value||existing.co;
-    existing.mr=document.getElementById('dm-mr').value||existing.mr;
-    existing.pack=document.getElementById('dm-pack').value.trim()||existing.pack;
-    existing.mrp=mrp||existing.mrp;existing.ptr=ptr||existing.ptr;
-    existing.sch=sch;existing.sv=sv;existing.sf=sf;existing.act=document.getElementById('dm-act').value.trim();
-    existing.landed=l||existing.landed;existing.ben=calcBen(mrp||existing.mrp,l||existing.landed);
-    existing.notes=document.getElementById('dm-notes').value.trim()||existing.notes;
-    clearDrugForm();renderDrugs();popDrugSelects();updDash();saveAll();toast('Drug updated: '+brand);
-    _pendingDrugFromSub=null;return;
+    showDupeModal({
+      title:'Drug already exists',
+      body:`"<b>${brand}</b>" is already in Drug Master.<br>
+            <span style="color:var(--text3);font-size:12px">Group: ${existing.grp||'—'} · Company: ${existing.co||'—'}<br>
+            MRP: ₹${existing.mrp||0} · Landed: ₹${existing.landed||0} · Benefit: ${existing.ben||0}%</span>
+            <div style="margin-top:8px">Update its details with the values you just entered, add as a new duplicate, or cancel?</div>`,
+      buttons:[
+        {label:'Update Existing', cls:'btn-p', action:()=>_addDrugUpdate(existing,brand,grp,mrp,ptr,sch,sv,sf,l)},
+        {label:'Add as New', cls:'', action:()=>_addDrugCommit(brand,grp,mrp,ptr,sch,sv,sf,l)},
+        {label:'Cancel', cls:''}
+      ]
+    });
+    return;
   }
+  _addDrugCommit(brand,grp,mrp,ptr,sch,sv,sf,l);
+}
+function _addDrugUpdate(existing,brand,grp,mrp,ptr,sch,sv,sf,l){
+  existing.gen=document.getElementById('dm-gen').value.trim()||existing.gen;
+  existing.grp=grp;existing.co=document.getElementById('dm-co').value||existing.co;
+  existing.mr=document.getElementById('dm-mr').value||existing.mr;
+  existing.pack=document.getElementById('dm-pack').value.trim()||existing.pack;
+  existing.mrp=mrp||existing.mrp;existing.ptr=ptr||existing.ptr;
+  existing.sch=sch;existing.sv=sv;existing.sf=sf;existing.act=document.getElementById('dm-act').value.trim();
+  existing.landed=l||existing.landed;existing.ben=calcBen(mrp||existing.mrp,l||existing.landed);
+  existing.notes=document.getElementById('dm-notes').value.trim()||existing.notes;
+  clearDrugForm();renderDrugs();popDrugSelects();updDash();saveAll();toast('Drug updated: '+brand);
+  _pendingDrugFromSub=null;
+}
+function _addDrugCommit(brand,grp,mrp,ptr,sch,sv,sf,l){
   drugs.push({id:Date.now(),brand,gen:document.getElementById('dm-gen').value.trim(),grp,co:document.getElementById('dm-co').value,mr:document.getElementById('dm-mr').value,pack:document.getElementById('dm-pack').value.trim(),mrp,ptr,sch,sv,sf,act:document.getElementById('dm-act').value.trim(),landed:l,ben:calcBen(mrp,l),notes:document.getElementById('dm-notes').value.trim(),inStock:false,addedOn:tod()});
   clearDrugForm();renderDrugs();popDrugSelects();updDash();saveAll();toast('Drug added: '+brand);
   _pendingDrugFromSub=null;
 }
+// v7.4: edit a drug in place
+let _editingDrugId=null;
+function _ensureOpt(sel,val){
+  if(!sel||val==null||val==='')return;
+  if(![...sel.options].some(o=>o.value===String(val))){const o=document.createElement('option');o.value=val;o.textContent=val;sel.appendChild(o);}
+  sel.value=val;
+}
+function editDrug(id){
+  const d=drugs.find(x=>String(x.id)===String(id));if(!d)return;
+  clearDrugForm();
+  _editingDrugId=d.id;
+  const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=(v==null?'':v);};
+  set('dm-brand',d.brand);set('dm-gen',d.gen);set('dm-pack',d.pack);set('dm-mrp',d.mrp||'');set('dm-ptr',d.ptr||'');
+  _ensureOpt(document.getElementById('dm-grp'),d.grp);
+  _ensureOpt(document.getElementById('dm-co'),d.co);
+  _ensureOpt(document.getElementById('dm-mr'),d.mr);
+  const p=pharmas.find(x=>sameName(x.name,d.co));set('dm-div',(mrs.find(m=>sameName(m.name,d.mr))||{}).div||(p&&p.div)||'');
+  set('dm-sch',d.sch||'none');toggleSch();
+  set('dm-sv',d.sv||'');set('dm-sf',d.sf||1);set('dm-act',d.act);set('dm-notes',d.notes);
+  const auto=calcLanded(d.mrp,d.ptr,d.sch,d.sv,d.sf);
+  set('dm-land',Math.abs((d.landed||0)-auto)>0.01?d.landed:'');
+  autoLanded();
+  const b=document.getElementById('dm-add-btn');if(b)b.textContent='Save Changes';
+  document.getElementById('dm-brand').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('Editing "'+d.brand+'" — change what you need, then press Save Changes','i');
+}
+function _saveDrugEdit(d,brand,grp,mrp,ptr,sch,sv,sf,l){
+  const oldBrand=d.brand;
+  d.brand=brand;d.grp=grp;d.gen=document.getElementById('dm-gen').value.trim();
+  d.co=document.getElementById('dm-co').value;d.mr=document.getElementById('dm-mr').value;
+  d.pack=document.getElementById('dm-pack').value.trim();
+  d.mrp=mrp;d.ptr=ptr;d.sch=sch;d.sv=sv;d.sf=sf;d.act=document.getElementById('dm-act').value.trim();
+  d.landed=l;d.ben=calcBen(mrp,l);d.notes=document.getElementById('dm-notes').value.trim();
+  if(oldBrand!==brand){stock.forEach(s=>{if(s.brand===oldBrand)s.brand=brand;});sales.forEach(s=>{if(s.brand===oldBrand)s.brand=brand;});pos.forEach(p=>{if(p.brand===oldBrand)p.brand=brand;});}
+  clearDrugForm();renderDrugs();popDrugSelects();renderStock();updDash();saveAll();toast('Drug updated: '+brand);
+}
 function clearDrugForm(){
+  _editingDrugId=null;
+  const _b=document.getElementById('dm-add-btn');if(_b)_b.textContent='Add Drug';
   ['dm-brand','dm-gen','dm-mrp','dm-ptr','dm-sv','dm-act','dm-land','dm-pack','dm-notes','dm-div'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('dm-sf').value='1';
   document.getElementById('dm-sch').value='none';toggleSch();autoLanded();
@@ -1799,7 +2537,7 @@ function renderDrugs(){
   const sort=document.getElementById('drug-sort').value;
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
   const today=tod();
-  let list=drugs.filter(d=>(!gf||d.grp===gf)&&(!q||d.brand.toLowerCase().includes(q)||d.gen.toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)));
+  let list=drugs.filter(d=>(!gf||d.grp===gf)&&(!q||(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)));
   if(sort==='benefit')list.sort((a,b)=>b.ben-a.ben);
   else if(sort==='brand')list.sort((a,b)=>a.brand.localeCompare(b.brand));
   else if(sort==='mrp')list.sort((a,b)=>b.mrp-a.mrp);
@@ -1808,9 +2546,9 @@ function renderDrugs(){
     const pct=Math.min(d.ben/40*100,100);
     const fc=d.ben>=20?'':(d.ben>=10?'mid':'low');
     // last visit where this drug was discussed
-    const drugVisits=visits.filter(v=>v.drugs&&v.drugs.some(vd=>vd.brand&&vd.brand.toLowerCase()===d.brand.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
+    const drugVisits=visits.filter(v=>v.drugs&&v.drugs.some(vd=>sameBrand(vd.brand,d.brand))).sort((a,b)=>dkCmp(b.date,a.date));
     const lastDV=drugVisits[0];
-    const dvIsToday=lastDV&&lastDV.date===today;
+    const dvIsToday=lastDV&&dk(lastDV.date)===today;
     return`<tr class="${isBL?'bl-row':''}">
       <td style="color:var(--text3);font-size:11px">${i+1}</td>
       <td><b>${d.brand}</b>${isBL?'<span class="badge br" style="margin-left:5px;font-size:10px">BL</span>':''}<div style="font-size:11px;color:var(--text3)">${d.pack||''}</div></td>
@@ -1823,10 +2561,14 @@ function renderDrugs(){
       <td style="font-size:12px">${schLabel(d)}</td>
       <td style="font-size:12px">${lastDV?`<span class="badge ${dvIsToday?'bg':'bgr'}" style="display:block;margin-bottom:2px">${dvIsToday?'Today':fmtDate(lastDV.date)}</span><span style="font-size:11px;color:var(--text3)">${lastDV.mr||''}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
       <td>${d.inStock?'<span class="badge bg">Yes</span>':'<span class="badge bgr">No</span>'}</td>
-      <td><button class="btn btn-xs btn-d" onclick="delDrug(${d.id})">Del</button></td>
+      <td style="white-space:nowrap"><button class="btn btn-xs" onclick="editDrug(${d.id})">Edit</button> <button class="btn btn-xs btn-d" onclick="delDrug(${d.id})">Del</button></td>
     </tr>`;
   }).join('');
   document.getElementById('m-drugs').textContent=drugs.length;
+  // v7.4: drugs with no company never show up for that company's MR, so list them
+  const noCo=drugs.filter(d=>!String(d.co||'').trim());
+  const w=document.getElementById('drug-warn');
+  if(w)w.innerHTML=noCo.length?`<div style="background:var(--aml);border:1px solid #f5c170;border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:10px">⚠ <b>${noCo.length} drug${noCo.length>1?'s have':' has'} no company:</b> ${noCo.map(d=>`<a href="#" onclick="editDrug(${d.id});return false" style="color:var(--amber);font-weight:600">${esc(d.brand)}</a>`).join(', ')}. Press a name to add its company.</div>`:'';
 }
 function delDrug(id){if(!confirm('Delete?'))return;drugs=drugs.filter(d=>d.id!==id);renderDrugs();popDrugSelects();saveAll();}
 
@@ -1835,7 +2577,7 @@ function addVisitDrugRow(){
   const id=++visitDrugRowId;
   visitDrugRows.push(id);
   document.getElementById('vd-empty').style.display='none';
-  const drugOpts=drugs.map(d=>`<option value="${d.brand}">${d.brand} (${d.grp})</option>`).join('');
+  const drugOpts=drugs.slice().sort((a,b)=>(a.brand||'').localeCompare(b.brand||'')).map(d=>`<option value="${esc(d.brand)}">${esc(d.brand)} (${esc(d.grp)})</option>`).join('');
   const div=document.createElement('div');
   div.className='drug-row';div.id='vdr-'+id;
   div.innerHTML=`
@@ -1885,6 +2627,7 @@ function addVisitDrugRow(){
     <div class="fgroup" style="margin-top:8px"><label>Notes / Pharmacist Instruction</label><textarea id="vdr-notes-${id}" rows="2" placeholder="Specific instructions for this drug..."></textarea></div>
   `;
   document.getElementById('visit-drugs-list').appendChild(div);
+  if(window.enhanceSelectById)enhanceSelectById('vdr-brand-'+id);
   // wire scheme change
   document.getElementById('vdr-sch-'+id).addEventListener('change',function(){
     const v=this.value;
@@ -1939,7 +2682,7 @@ function autofillDrugScheme(id){
     }
     // Show hint in notes
     if(noteEl&&!noteEl.value&&latestOffer.visitDate){
-      noteEl.placeholder='Last discussed on '+latestOffer.visitDate+' by '+latestOffer.mr+(latestOffer.ben>0?' — '+latestOffer.ben+'% benefit':'');
+      noteEl.placeholder='Last discussed on '+fmtDate(latestOffer.visitDate)+' by '+latestOffer.mr+(latestOffer.ben>0?' — '+latestOffer.ben+'% benefit':'');
     }
   }
   calcVisitBen(id);
@@ -1949,9 +2692,9 @@ function autofillDrugScheme(id){
 function getLatestVisitOffer(brand){
   if(!brand)return null;
   const allVisitDrugs=[];
-  visits.forEach(v=>v.drugs.filter(vd=>vd.brand===brand&&(vd.mrp||vd.ptr||vd.sch!=='none')).forEach(vd=>allVisitDrugs.push({...vd,visitDate:v.date,mr:v.mr})));
+  visits.forEach(v=>(v.drugs||[]).filter(vd=>sameBrand(vd.brand,brand)&&(vd.mrp||vd.ptr||vd.sch!=='none')).forEach(vd=>allVisitDrugs.push({...vd,visitDate:v.date,mr:v.mr})));
   if(!allVisitDrugs.length)return null;
-  return allVisitDrugs.sort((a,b)=>b.visitDate.localeCompare(a.visitDate))[0];
+  return allVisitDrugs.sort((a,b)=>dkCmp(b.visitDate,a.visitDate))[0];
 }
 function calcVisitBen(id){
   const mrp=parseFloat(document.getElementById('vdr-mrp-'+id).value)||0;
@@ -1966,8 +2709,8 @@ function calcVisitBen(id){
   document.getElementById('vdr-bval-'+id).textContent=b.toFixed(1)+'%';
   document.getElementById('vdr-bval-'+id).style.color=b>=20?'var(--accent)':b>=10?'var(--amber)':'var(--red)';
   // compare with existing in drug master
-  const brand=document.getElementById('vdr-brand-'+id).value||document.getElementById('vdr-custom-'+id).value;
-  const d=drugs.find(x=>x.brand===brand);
+  const brand=_vdrBrand(id);
+  const d=drugs.find(x=>sameBrand(x.brand,brand));
   if(d&&d.landed){
     const diff=l-d.landed;
     const note=diff<-0.5?`▼ ₹${Math.abs(diff).toFixed(2)} better than master`:(diff>0.5?`▲ ₹${diff.toFixed(2)} worse than master`:'Same as master');
@@ -1991,9 +2734,15 @@ function renderVisitNMOs(){
     <button class="btn btn-xs btn-d" onclick="visitNMOs.splice(${i},1);renderVisitNMOs()">✕</button>
   </div>`).join('');
 }
+function _vdrBrand(id){
+  const sel=document.getElementById('vdr-brand-'+id).value;
+  const custom=(document.getElementById('vdr-custom-'+id).value||'').trim();
+  // v7.4: picking "+ Type new drug name" used to save the drug as "__new__"
+  return (sel&&sel!=='__new__')?sel:custom;
+}
 function collectVisitDrugs(){
   return visitDrugRows.map(id=>{
-    const brand=document.getElementById('vdr-brand-'+id).value||document.getElementById('vdr-custom-'+id).value;
+    const brand=_vdrBrand(id);
     if(!brand)return null;
     const mrp=parseFloat(document.getElementById('vdr-mrp-'+id).value)||0;
     const ptr=parseFloat(document.getElementById('vdr-ptr-'+id).value)||0;
@@ -2009,9 +2758,16 @@ function logVisit(){
   const date=document.getElementById('v-date').value;
   if(!mr||!date){toast('MR & date required','e');return;}
   const visitDrugsData=collectVisitDrugs();
+  for(const vd of visitDrugsData){const p=schemeProblem(vd.mrp,vd.ptr,vd.sch,vd.sv,vd.sf);if(p){toast(vd.brand+': '+p,'e');return;}}
   // drugs are NOT compulsory — visit can be logged without drugs (e.g. courtesy meeting)
   const mrObj=mrs.find(m=>m.name===mr)||{};
-  visits.push({id:Date.now(),mr,co:document.getElementById('v-co').value||mrObj.co||'',date,next:document.getElementById('v-next').value,drugs:visitDrugsData,comments:document.getElementById('v-comments').value.trim(),action:document.getElementById('v-action').value,nmos:[...visitNMOs]});
+  // v7: tag with source:'manual' so the Visit History badge can distinguish manual
+  // entries from MR-Portal-approved ones (which already set source:'mr_submission').
+  visits.push({id:Date.now(),mr,co:document.getElementById('v-co').value||mrObj.co||'',date,next:document.getElementById('v-next').value,drugs:visitDrugsData,comments:document.getElementById('v-comments').value.trim(),action:document.getElementById('v-action').value,nmos:[...visitNMOs],source:'manual'});
+  // v6: clear suggestedNext on this MR if the visit we just logged matches it (the booked appt has happened)
+  if(mrObj && mrObj.suggestedNext && date>=dk(mrObj.suggestedNext)){
+    delete mrObj.suggestedNext;
+  }
   // save non-monetary offers globally
   visitNMOs.forEach(n=>nmos.push({...n,mr,co:mrObj.co||'',date,id:Date.now()+Math.random()}));
   // auto-update drug master with offered scheme if better
@@ -2019,7 +2775,7 @@ function logVisit(){
     const d=drugs.find(x=>x.brand===vd.brand);
     if(d&&vd.ben>d.ben&&vd.landed>0){
       if(confirm(`Offered scheme for "${vd.brand}" gives ${vd.ben}% benefit vs current ${d.ben}%. Update drug master with this scheme?`)){
-        d.sch=vd.sch;d.sv=vd.sv;d.landed=vd.landed;d.ben=vd.ben;d.ptr=vd.ptr||d.ptr;
+        d.sch=vd.sch;d.sv=vd.sv;d.sf=vd.sf;d.act=vd.act;d.landed=vd.landed;d.ben=vd.ben;d.ptr=vd.ptr||d.ptr;if(vd.mrp)d.mrp=vd.mrp;
         saveAll();toast('Drug master updated: '+vd.brand);
       }
     }
@@ -2032,6 +2788,10 @@ function logVisit(){
   document.getElementById('v-comments').value='';
   document.getElementById('v-next').value='';
   document.getElementById('v-action').value='none';
+  document.getElementById('v-date').value=tod(); // v6: reset to today, not the prior suggestedNext
+  document.getElementById('v-mr').value=''; // also clear MR so v-date doesn't get re-overwritten
+  document.getElementById('v-co').value='';
+  document.getElementById('v-div').value='';
   visitDrugRows=[];visitDrugRowId=0;visitNMOs=[];
   document.getElementById('visit-drugs-list').innerHTML='';
   document.getElementById('vd-empty').style.display='block';
@@ -2041,25 +2801,33 @@ function logVisit(){
 }
 function renderVisits(){
   const mrf=document.getElementById('vhist-mr-filter')?.value||'';
-  const list=visits.filter(v=>!mrf||v.mr===mrf).sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('visit-tb').innerHTML=list.map(v=>`<tr>
+  const list=visits.filter(v=>!mrf||sameName(v.mr,mrf)).sort((a,b)=>dkCmp(b.date,a.date));
+  document.getElementById('visit-tb').innerHTML=list.map(v=>{
+    // v7: source badge — MR Portal vs Manual log. Visits without a `source`
+    // field are pre-v7 entries (treated as manual).
+    const isMRPortal=v.source==='mr_submission';
+    const srcBadge=isMRPortal
+      ? '<span class="badge bp" style="font-size:9px;padding:1px 5px;margin-left:5px">MR PORTAL</span>'
+      : '<span class="badge bgr" style="font-size:9px;padding:1px 5px;margin-left:5px">MANUAL</span>';
+    return `<tr>
     <td style="white-space:nowrap">${fmtDate(v.date)}</td>
-    <td><b>${v.mr}</b><div style="font-size:11px;color:var(--text3)">${v.co||''}</div></td>
+    <td><b>${v.mr}</b>${srcBadge}<div style="font-size:11px;color:var(--text3)">${v.co||''}</div></td>
     <td style="font-size:12px">${v.co||'—'}</td>
     <td style="max-width:220px">${v.drugs.map(vd=>`<div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><b style="font-size:12px">${vd.brand}</b> <span class="badge ${vd.dec==='yes'?'bg':vd.dec==='no'?'br':vd.dec==='promised'?'bb':'ba'}">${vd.dec}</span>${vd.ben>0?`<span style="font-size:11px;color:var(--accent)"> ${vd.ben}%</span>`:''}${vd.pdate?`<span style="font-size:10px;color:var(--blue)"> by ${fmtDate(vd.pdate)}</span>`:''}</div>`).join('')||'<span style="color:var(--text3);font-size:11px">No drugs discussed</span>'}</td>
     <td>${v.next?`<span class="badge ba">${fmtDate(v.next)}</span>`:'—'}</td>
-    <td style="font-size:11px">${v.nmos&&v.nmos.length?v.nmos.map(n=>`<span class="badge bp">${n.type}: ${n.desc.slice(0,20)}</span>`).join(' '):'—'}</td>
-    <td>${v.action!=='none'?`<span class="badge bg">${v.action}</span>`:'—'}${v.comments?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${v.comments.slice(0,40)}...</div>`:''}</td>
-  </tr>`).join('');
+    <td style="font-size:11px">${v.nmos&&v.nmos.length?v.nmos.map(n=>`<span class="badge bp">${esc(n.type)}: ${esc(String(n.desc||'').slice(0,20))}</span>`).join(' '):'—'}</td>
+    <td>${v.action!=='none'?`<span class="badge bg">${v.action}</span>`:'—'}${v.comments?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${esc(v.comments.slice(0,40))}${v.comments.length>40?'…':''}</div>`:''}</td>
+  </tr>`;
+  }).join('');
   // update filter
   const sel=document.getElementById('vhist-mr-filter');
-  if(sel){const v2=sel.value;sel.innerHTML='<option value="">All MRs</option>'+mrs.map(m=>`<option value="${m.name}">${m.name}</option>`).join('');sel.value=v2;}
+  if(sel){const v2=sel.value;sel.innerHTML='<option value="">All MRs</option>'+mrs.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');sel.value=v2;}
 }
 function renderMRDrugView(){
   const mrName=document.getElementById('vmr-sel').value;
   if(!mrName){document.getElementById('vmr-content').innerHTML='<p style="color:var(--text3);font-size:13px">Select an MR</p>';return;}
   const mrDrugs=drugs.filter(d=>d.mr===mrName);
-  const mrVisits=visits.filter(v=>v.mr===mrName).sort((a,b)=>b.date.localeCompare(a.date));
+  const mrVisits=visits.filter(v=>sameName(v.mr,mrName)).sort((a,b)=>dkCmp(b.date,a.date));
   // collect all drugs discussed across visits
   const visitDrugMap={};
   mrVisits.forEach(v=>v.drugs.forEach(vd=>{
@@ -2079,7 +2847,7 @@ function renderMRDrugView(){
         <td style="font-family:'DM Mono',monospace">₹${d.landed}</td>
         <td style="font-weight:600;color:${d.ben>=20?'var(--accent)':d.ben>=10?'var(--amber)':'var(--red)'}">${d.ben}%</td>
         <td style="font-size:12px">${schLabel(d)}</td>
-        <td>${d.inStock?`<span class="badge bg">Yes</span><span style="font-size:11px;color:var(--text3)"> since ${inSt?.since||''}</span>`:'<span class="badge bgr">No</span>'}</td>
+        <td>${d.inStock?`<span class="badge bg">Yes</span><span style="font-size:11px;color:var(--text3)"> since ${fmtDate(inSt?.since||'')}</span>`:'<span class="badge bgr">No</span>'}</td>
         <td style="font-size:11px;color:var(--text3)">${d.addedOn||'—'}</td>
         <td style="font-size:12px">${avgRev>0?`₹${avgRev.toLocaleString()}/mo<br><span style="font-size:11px;color:var(--text3)">${avgUnits} units avg</span>`:'—'}</td>
       </tr>`;
@@ -2093,8 +2861,8 @@ function renderMRDrugView(){
         <div style="font-weight:600">${vd.brand}</div>
         <div style="margin-top:3px"><span class="badge ${vd.dec==='yes'?'bg':vd.dec==='no'?'br':vd.dec==='promised'?'bb':'ba'}">${vd.dec}</span></div>
         ${vd.ben>0?`<div style="color:var(--accent);margin-top:3px">Benefit: ${vd.ben}%</div>`:''}
-        ${vd.pdate?`<div style="color:var(--blue);font-size:11px">Promise: ${vd.pdate}</div>`:''}
-        <div style="color:var(--text3);font-size:11px">Last: ${vd.lastDate}</div>
+        ${vd.pdate?`<div style="color:var(--blue);font-size:11px">Promise: ${fmtDate(vd.pdate)}</div>`:''}
+        <div style="color:var(--text3);font-size:11px">Last: ${fmtDate(vd.lastDate)}</div>
       </div>`;
     });
     html+='</div>';
@@ -2102,9 +2870,9 @@ function renderMRDrugView(){
   if(mrVisits.length){
     html+=`<hr><div style="margin:12px 0 8px"><b>Visit history for ${mrName}:</b></div>`;
     mrVisits.slice(0,5).forEach(v=>{
-      html+=`<div class="ri" style="margin-bottom:6px"><div style="font-weight:500;font-size:13px">${v.date} — ${v.drugs.length} drugs</div>
+      html+=`<div class="ri" style="margin-bottom:6px"><div style="font-weight:500;font-size:13px">${fmtDate(v.date)} — ${v.drugs.length} drugs</div>
         <div style="font-size:12px;margin-top:3px">${v.drugs.map(vd=>`${vd.brand} <span class="badge ${vd.dec==='yes'?'bg':vd.dec==='no'?'br':'ba'}">${vd.dec}</span>`).join(' | ')}</div>
-        ${v.next?`<div style="font-size:11px;margin-top:2px;color:var(--amber)">Next appointment: ${v.next}</div>`:''}
+        ${v.next?`<div style="font-size:11px;margin-top:2px;color:var(--amber)">Next appointment: ${fmtDate(v.next)}</div>`:''}
       </div>`;
     });
   }
@@ -2119,9 +2887,9 @@ function renderNMOs(){
     document.getElementById(id).innerHTML=list.length?list.map(n=>`<div class="nmo">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div><span class="badge bp" style="margin-bottom:5px">${n.type}</span>
-          <div style="font-weight:600;font-size:14px">${n.desc}</div>
-          ${n.cond?`<div style="font-size:12px;color:var(--text2);margin-top:3px">On purchase of: ${n.cond}</div>`:''}
-          <div style="font-size:11px;color:var(--text3);margin-top:4px">MR: ${n.mr||'—'} | Company: ${n.co||'—'} | Date: ${n.date||'—'}</div>
+          <div style="font-weight:600;font-size:14px">${esc(n.desc)}</div>
+          ${n.cond?`<div style="font-size:12px;color:var(--text2);margin-top:3px">On purchase of: ${esc(n.cond)}</div>`:''}
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">MR: ${esc(n.mr||'—')} | Company: ${esc(n.co||'—')} | Date: ${n.date?fmtDate(n.date):'—'}</div>
         </div>
       </div>
     </div>`).join(''):'<p style="color:var(--text3);font-size:13px">No offers in this category</p>';
@@ -2144,9 +2912,10 @@ function removeStock(brand){
   renderStock();renderDrugs();saveAll();
 }
 function renderStock(){
-  document.getElementById('stock-tb').innerHTML=stock.map(s=>{
+  document.getElementById('stock-tb').innerHTML=stock.map((s,i)=>{
     const d=drugs.find(x=>x.brand===s.brand)||{};
-    return`<tr><td><b>${s.brand}</b></td><td>${d.grp||'—'}</td><td>${d.co||'—'}</td><td>${s.since||'—'}</td><td>${s.qty}</td><td><span class="badge bg">Available</span></td><td><button class="btn btn-xs btn-d" onclick="removeStock('${s.brand}')">Remove</button></td></tr>`;
+    // v7.4: remove by row number — a brand with an apostrophe broke the old button
+    return`<tr><td><b>${esc(s.brand)}</b></td><td>${esc(d.grp||'—')}</td><td>${esc(d.co||'—')}</td><td>${s.since?fmtDate(s.since):'—'}</td><td>${s.qty}</td><td><span class="badge bg">Available</span></td><td><button class="btn btn-xs btn-d" onclick="removeStock(stock[${i}].brand)">Remove</button></td></tr>`;
   }).join('');
 }
 
@@ -2217,9 +2986,9 @@ function procFile(file){
       const card=document.getElementById('imp-prev-card');card.style.display='block';
       document.getElementById('imp-info').innerHTML=`<b>${file.name}</b> — ${data.length-1} rows, ${headers.length} columns`;
       const pRows=data.slice(0,5);
-      document.getElementById('ep').innerHTML=`<table><thead><tr>${pRows[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${pRows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${String(c).slice(0,20)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      document.getElementById('ep').innerHTML=`<table><thead><tr>${pRows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${pRows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(String(c).slice(0,20))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       const g=idx=>guessCol(headers,idx);
-      const colOpts=`<option value="">— skip —</option>`+headers.map((h,i)=>`<option value="${i}">${h}</option>`).join('');
+      const colOpts=`<option value="">— skip —</option>`+headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
       const fields=[
         ['map-brand','Brand / Drug Name',g(B_COLS)],
         ['map-units','Units / Qty Sold',g(U_COLS)],
@@ -2235,16 +3004,34 @@ function procFile(file){
   if(file.name.endsWith('.csv'))reader.readAsText(file);else reader.readAsArrayBuffer(file);
 }
 function parseMon(str){
-  if(!str)return null;
+  if(str==null||str==='')return null;
+  str=String(str).trim();
   if(/^\d{4}-\d{2}$/.test(str))return str;
-  if(/^\d{4}-\d{2}-\d{2}/.test(str))return str.slice(0,7);
-  const m1=str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-  if(m1)return`${m1[3]}-${m1[2].padStart(2,'0')}`;
+  if(/^\d{4}-\d{2}-\d{2}/.test(str))return (dk(str)||str).slice(0,7);
+  // v7.4: Excel date cells arrive as serial numbers (e.g. 46022). They were read as the year 46022.
+  if(/^\d{4,5}(\.\d+)?$/.test(str)){const n=parseFloat(str);if(n>20000&&n<80000){const d=new Date(Math.round((n-25569)*864e5));return d.getUTCFullYear()+'-'+_pad2(d.getUTCMonth()+1);}}
+  const m1=str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m1){const y=m1[3].length===2?'20'+m1[3]:m1[3];return`${y}-${m1[2].padStart(2,'0')}`;}
   const m2=str.match(/^(\d{1,2})[\/\-](\d{4})/);
   if(m2)return`${m2[2]}-${m2[1].padStart(2,'0')}`;
-  const d=new Date(str);if(!isNaN(d))return d.toISOString().slice(0,7);
-  // Excel serial date
-  if(!isNaN(parseInt(str))){const d2=new Date((parseInt(str)-25569)*864e5);if(!isNaN(d2))return d2.toISOString().slice(0,7);}
+  const m3=str.match(/^([A-Za-z]{3})[A-Za-z]*[\s\-\/,']*(\d{2}|\d{4})$/);   // Dec-2026, Dec 26
+  if(m3&&_MIDX[m3[1].toLowerCase()]!=null){const y=m3[2].length===2?'20'+m3[2]:m3[2];return y+'-'+_pad2(_MIDX[m3[1].toLowerCase()]+1);}
+  const k=dk(str);if(k)return k.slice(0,7);   // local date, not UTC
+  return null;
+}
+// v7.4: stricter drug matching for imports. The old rule matched on the first word only,
+// so "DOLO 650" could land on "Dolo 250". Now: exact name, else the longest Drug Master
+// brand that appears as whole words in the imported name, else a unique partial match.
+function _escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function matchImportBrand(raw){
+  const r=String(raw||'').toLowerCase().replace(/\s+/g,' ').trim();
+  if(!r)return null;
+  const exact=drugs.find(d=>String(d.brand||'').toLowerCase().replace(/\s+/g,' ').trim()===r);
+  if(exact)return{d:exact,how:'exact'};
+  const inRaw=drugs.filter(d=>{const b=String(d.brand||'').toLowerCase().replace(/\s+/g,' ').trim();return b.length>=3&&new RegExp('(^|[^a-z0-9])'+_escRe(b)+'([^a-z0-9]|$)').test(r);})
+    .sort((a,b)=>String(b.brand).length-String(a.brand).length);
+  if(inRaw.length)return{d:inRaw[0],how:'close'};
+  if(r.length>=4){const part=drugs.filter(d=>String(d.brand||'').toLowerCase().includes(r));if(part.length===1)return{d:part[0],how:'close'};}
   return null;
 }
 function runImport(){
@@ -2256,7 +3043,10 @@ function runImport(){
   const pcc=document.getElementById('map-pc').value;
   const dc=document.getElementById('map-date').value;
   const defMon=document.getElementById('imp-defmon').value;
-  const skip=parseInt(document.getElementById('imp-skip').value)||1;
+  const _sk=parseInt(document.getElementById('imp-skip').value,10);
+  const skip=isNaN(_sk)?1:Math.max(0,_sk);   // v7.4: 0 used to be read as 1
+  const addMode=!!document.getElementById('imp-add')?.checked;
+  const closeMatches=new Map();
   const maxR=parseInt(document.getElementById('imp-max').value)||5000;
   if(bc===''){toast('Brand column required','e');return;}
   let imported=0,skipped=0,unmatched=new Set();
@@ -2266,9 +3056,10 @@ function runImport(){
   dataRows.forEach(row=>{
     const rawBrand=String(row[bc]||'').trim();
     if(!rawBrand){skipped++;return;}
-    let matched=drugs.find(d=>d.brand.toLowerCase()===rawBrand.toLowerCase());
-    if(!matched)matched=drugs.find(d=>rawBrand.toLowerCase().includes(d.brand.toLowerCase())||d.brand.toLowerCase().includes(rawBrand.toLowerCase().split(/\s+/)[0]));
-    if(!matched){unmatched.add(rawBrand);skipped++;return;}
+    const mt=matchImportBrand(rawBrand);
+    if(!mt){unmatched.add(rawBrand);skipped++;return;}
+    const matched=mt.d;
+    if(mt.how==='close')closeMatches.set(rawBrand,matched.brand);
     let month=defMon;
     if(dc!==''){const m=parseMon(String(row[dc]||''));if(m)month=m;}
     const key=matched.brand+'||'+month;
@@ -2281,13 +3072,15 @@ function runImport(){
   Object.values(agg).forEach(a=>{
     const avgLc=a.lcCount>0?parseFloat((a.lc/a.lcCount).toFixed(2)):0;
     const ex=sales.find(s=>s.brand===a.brand&&s.month===a.month&&s.source==='import');
-    if(ex){ex.units+=a.units;ex.revenue+=a.revenue;if(avgLc>0)ex.lc=avgLc;ex.pc+=a.pc;}
+    if(ex&&addMode){ex.units=Math.round(ex.units+a.units);ex.revenue=parseFloat((ex.revenue+a.revenue).toFixed(2));if(avgLc>0)ex.lc=avgLc;ex.pc=parseFloat((ex.pc+a.pc).toFixed(2));}
+    else if(ex){ex.units=Math.round(a.units);ex.revenue=parseFloat(a.revenue.toFixed(2));ex.lc=avgLc||ex.lc;ex.pc=parseFloat(a.pc.toFixed(2));}
     else sales.push({id:Date.now()+Math.random(),brand:a.brand,month:a.month,units:Math.round(a.units),revenue:parseFloat(a.revenue.toFixed(2)),lc:avgLc,pc:parseFloat(a.pc.toFixed(2)),source:'import'});
     imported++;
   });
   const rd=document.getElementById('imp-result');rd.style.display='block';
   let html=`<div style="padding:11px 14px;border-radius:var(--r);background:var(--al);border:1px solid #9FE1CB;font-size:13px"><b>Import Complete</b> — ${imported} brands imported across months, ${skipped} rows skipped.`;
-  if(unmatched.size>0){const um=[...unmatched].slice(0,8);html+=`<div style="margin-top:7px;color:var(--amber)">⚠ Not in Drug Master (${unmatched.size}): ${um.join(', ')}${unmatched.size>8?'...':''}</div><div style="font-size:11px;margin-top:3px;color:var(--text2)">Add these to Drug Master first, then re-import.</div>`;}
+  if(closeMatches.size>0){const cm=[...closeMatches.entries()].slice(0,8);html+=`<div style="margin-top:7px;color:var(--text2)">Matched by close name (${closeMatches.size}) — please check: ${cm.map(([a,b])=>esc(a)+' → <b>'+esc(b)+'</b>').join(', ')}${closeMatches.size>8?'…':''}</div>`;}
+  if(unmatched.size>0){const um=[...unmatched].slice(0,8).map(esc);html+=`<div style="margin-top:7px;color:var(--amber)">⚠ Not in Drug Master (${unmatched.size}): ${um.join(', ')}${unmatched.size>8?'...':''}</div><div style="font-size:11px;margin-top:3px;color:var(--text2)">Add these to Drug Master first, then re-import.</div>`;}
   html+='</div>';rd.innerHTML=html;
   renderSales();popSalesFilter();
   if(imported>0){saveAll();toast(`${imported} brand-month entries imported`);}
@@ -2306,7 +3099,7 @@ function updPOStatus(id,val){const p=pos.find(x=>x.id===id);if(p){p.status=val;r
 function delPO(id){pos=pos.filter(p=>p.id!==id);renderPOs();saveAll();}
 function renderPOs(){
   const sf=document.getElementById('po-fstt')?.value||'';
-  const list=pos.filter(p=>!sf||p.status===sf).sort((a,b)=>{const pr={Urgent:0,Normal:1,'When Available':2};return(pr[a.pri]||1)-(pr[b.pri]||1);});
+  const list=pos.filter(p=>!sf||p.status===sf).sort((a,b)=>{const pr={Urgent:0,Normal:1,'When Available':2};return((pr[a.pri]??1)-(pr[b.pri]??1))||dkCmp(b.createdOn,a.createdOn);});
   document.getElementById('po-tb').innerHTML=list.map(p=>`<tr>
     <td><b>${p.brand}</b></td><td style="font-size:12px">${p.co||'—'}</td><td>${p.qty||'—'}</td>
     <td><span class="badge ${p.pri==='Urgent'?'br':p.pri==='Normal'?'bb':'bgr'}">${p.pri}</span></td>
@@ -2316,7 +3109,7 @@ function renderPOs(){
       <option ${p.status==='ordered'?'selected':''} value="ordered">Ordered</option>
       <option ${p.status==='received'?'selected':''} value="received">Received</option>
     </select></td>
-    <td style="font-size:11px;color:var(--text3)">${p.createdOn||''}</td>
+    <td style="font-size:11px;color:var(--text3)">${p.createdOn?fmtDate(p.createdOn):''}</td>
     <td><button class="btn btn-xs btn-d" onclick="delPO(${p.id})">Del</button></td>
   </tr>`).join('');
 }
@@ -2332,9 +3125,9 @@ function renderPharmNotes(){
     if(gf&&d.grp!==gf)return false;
     if(onlyStock&&!d.inStock)return false;
     // check pending action
-    const hasPO=pos.some(p=>p.brand===d.brand&&p.status==='pending');
+    const hasPO=pos.some(p=>sameBrand(p.brand,d.brand)&&p.status==='pending');
     if(onlyAction&&!hasPO)return false;
-    if(q&&!(d.brand.toLowerCase().includes(q)||d.gen.toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)))return false;
+    if(q&&!((d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)))return false;
     return true;
   }).sort((a,b)=>b.ben-a.ben);
   const container=document.getElementById('pharm-notes-list');
@@ -2342,9 +3135,9 @@ function renderPharmNotes(){
   container.innerHTML=list.map(d=>{
     const isBL=bl.includes(d.co);
     const stk=stock.find(s=>s.brand===d.brand);
-    const pendPO=pos.filter(p=>p.brand===d.brand&&p.status==='pending');
-    const lastVisit=visits.filter(v=>v.drugs.some(vd=>vd.brand===d.brand)).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    const lastVD=lastVisit?lastVisit.drugs.find(vd=>vd.brand===d.brand):null;
+    const pendPO=pos.filter(p=>sameBrand(p.brand,d.brand)&&p.status==='pending');
+    const lastVisit=visits.filter(v=>(v.drugs||[]).some(vd=>sameBrand(vd.brand,d.brand))).sort((a,b)=>dkCmp(b.date,a.date))[0];
+    const lastVD=lastVisit?lastVisit.drugs.find(vd=>sameBrand(vd.brand,d.brand)):null;
     const sl=sales.filter(s=>s.brand===d.brand).sort((a,b)=>b.month.localeCompare(a.month));
     const avgRev=sl.length?Math.round(sl.reduce((a,s)=>a+s.revenue,0)/sl.length):0;
     const avgUnits=sl.length?Math.round(sl.reduce((a,s)=>a+s.units,0)/sl.length):0;
@@ -2364,10 +3157,10 @@ function renderPharmNotes(){
         <span>Landed: <b style="font-family:'DM Mono',monospace;color:var(--accent)">₹${d.landed}</b></span>
         <span>Benefit: <b style="color:${d.ben>=20?'var(--accent)':d.ben>=10?'var(--amber)':'var(--red)'}">${d.ben}%</b></span>
         <span>Scheme: ${schLabel(d)}</span>
-        ${stk?`<span class="badge bg">In Stock since ${stk.since}</span> <span style="color:var(--text3)">Qty: ${stk.qty}</span>`:'<span class="badge bgr">Not in stock</span>'}
+        ${stk?`<span class="badge bg">In Stock since ${fmtDate(stk.since)}</span> <span style="color:var(--text3)">Qty: ${stk.qty}</span>`:'<span class="badge bgr">Not in stock</span>'}
       </div>
       ${avgRev>0?`<div class="pn-row"><span>Avg Monthly: <b>₹${avgRev.toLocaleString()}</b> | <b>${avgUnits} units</b></span></div>`:''}
-      ${lastVisit?`<div class="pn-row"><span style="color:var(--text2)">Last visit: ${lastVisit.date} | ${lastVD?'Decision: <b>'+lastVD.dec+'</b>':''} ${lastVD&&lastVD.pdate?'| Promise: <b>'+lastVD.pdate+'</b>':''}</span></div>`:''}
+      ${lastVisit?`<div class="pn-row"><span style="color:var(--text2)">Last visit: ${fmtDate(lastVisit.date)} | ${lastVD?'Decision: <b>'+lastVD.dec+'</b>':''} ${lastVD&&lastVD.pdate?'| Promise: <b>'+fmtDate(lastVD.pdate)+'</b>':''}</span></div>`:''}
       ${pendPO.length?`<div style="margin-top:8px">${pendPO.map(p=>`<div style="background:var(--al);border:1px solid #9FE1CB;border-radius:var(--r);padding:6px 10px;font-size:12px;margin-bottom:4px"><b>Purchase Note:</b> ${p.note||'No specific instruction'} <span class="badge ${p.pri==='Urgent'?'br':'bb'}">${p.pri}</span></div>`).join('')}</div>`:''}
       ${d.notes?`<div style="margin-top:7px;font-size:12px;color:var(--text2);font-style:italic">${d.notes}</div>`:''}
     </div>`;
@@ -2418,53 +3211,85 @@ function updDash(){
   document.getElementById('m-pharma').textContent=pharmas.filter(p=>p.status==='active').length;
   const today=tod();
   // reminders = visit promises + mr reminders
-  const vprom=visits.filter(v=>v.drugs.some(vd=>vd.dec==='promised'&&vd.pdate&&vd.pdate>=today));
-  const mrrem=mrReminders.filter(r=>!r.done&&r.date>=today);
+  const vprom=visits.filter(v=>(v.drugs||[]).some(vd=>vd.dec==='promised'&&vd.pdate&&dk(vd.pdate)>=today));
+  // v7.4: overdue reminders that aren't marked Done stay on the dashboard (they used to vanish)
+  const mrrem=mrReminders.filter(r=>!r.done).sort((a,b)=>dkCmp(a.date,b.date));
   document.getElementById('m-reminders').textContent=vprom.length+mrrem.length;
   const nb=document.getElementById('nb-rem');
   nb.textContent=vprom.length+mrrem.length;nb.style.display=(vprom.length+mrrem.length>0)?'inline-block':'none';
   // reminders list
   let remHtml='';
-  vprom.sort((a,b)=>{const da=a.drugs.filter(vd=>vd.pdate).sort((x,y)=>x.pdate>y.pdate?1:-1)[0]?.pdate||'';const db=b.drugs.filter(vd=>vd.pdate).sort((x,y)=>x.pdate>y.pdate?1:-1)[0]?.pdate||'';return da>db?1:-1;}).slice(0,4).forEach(v=>{
-    v.drugs.filter(vd=>vd.dec==='promised'&&vd.pdate&&vd.pdate>=today).forEach(vd=>{
-      const diff=Math.ceil((new Date(vd.pdate)-new Date())/864e5);
+  const _firstP=v=>v.drugs.filter(vd=>vd.pdate).map(vd=>dk(vd.pdate)).sort()[0]||'';
+  vprom.sort((a,b)=>_firstP(a).localeCompare(_firstP(b))).slice(0,4).forEach(v=>{
+    v.drugs.filter(vd=>vd.dec==='promised'&&vd.pdate&&dk(vd.pdate)>=today).forEach(vd=>{
+      const diff=daysFromToday(vd.pdate);
       remHtml+=`<div class="ri ${diff<=7?'due':diff<=30?'soon':''}"><div style="font-weight:500;font-size:13px">${vd.brand}</div><div style="font-size:12px">MR: ${v.mr} | Promise by <b>${fmtDate(vd.pdate)}</b> (${diff}d)</div></div>`;
     });
   });
-  mrrem.slice(0,4).forEach(r=>{
-    const diff=Math.ceil((new Date(r.date)-new Date())/864e5);
-    remHtml+=`<div class="ri soon"><div style="font-weight:500;font-size:13px">Reminder: ${r.mr}</div><div style="font-size:12px">${r.note} | ${fmtDate(r.date)} (${diff}d)</div></div>`;
+  mrrem.slice(0,6).forEach(r=>{
+    const diff=daysFromToday(r.date);
+    const lbl=diff<0?'overdue by '+(-diff)+'d':diff===0?'today':'in '+diff+'d';
+    remHtml+=`<div class="ri ${diff<=0?'due':'soon'}"><div style="font-weight:500;font-size:13px">Reminder: ${esc(r.mr)}</div><div style="font-size:12px">${esc(r.note)} | ${fmtDate(r.date)} (${lbl})</div></div>`;
   });
   document.getElementById('d-rem').innerHTML=remHtml||'<p style="color:var(--text3);font-size:13px">No upcoming reminders</p>';
   // pending POs
   const pend=pos.filter(p=>p.status==='pending');
   document.getElementById('d-po').innerHTML=pend.slice(0,5).map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px"><span><b>${p.brand}</b> <span style="color:var(--text3)">${p.co}</span></span><span class="badge ${p.pri==='Urgent'?'br':'bb'}">${p.pri}</span></div>`).join('')||'<p style="color:var(--text3);font-size:13px">No pending notes</p>';
   // promises
-  const proms=visits.filter(v=>v.drugs.some(vd=>vd.dec==='promised')).slice(-4).reverse();
+  const proms=visits.filter(v=>(v.drugs||[]).some(vd=>vd.dec==='promised')).sort((a,b)=>dkCmp(b.date,a.date)).slice(0,4);
   document.getElementById('d-prom').innerHTML=proms.map(v=>v.drugs.filter(vd=>vd.dec==='promised').map(vd=>`<div class="pb-ban"><b>${vd.brand}</b> — MR: ${v.mr} | ${vd.pdate?'by '+fmtDate(vd.pdate):''} ${vd.ben>0?'| Benefit: '+vd.ben+'%':''}</div>`).join('')).join('')||'<p style="color:var(--text3);font-size:13px">No promises recorded</p>';
-  // upcoming appts
-  const appts=visits.filter(v=>v.next&&v.next>=today).sort((a,b)=>a.next>b.next?1:-1);
-  document.getElementById('d-appt').innerHTML=appts.slice(0,5).map(v=>{const diff=Math.ceil((new Date(v.next)-new Date())/864e5);return`<div class="ri ${diff<=3?'due':diff<=7?'soon':''}"><b>${v.mr}</b> <span style="color:var(--text3)">${v.co}</span> — Next: <b>${fmtDate(v.next)}</b> (${diff}d)</div>`}).join('')||'<p style="color:var(--text3);font-size:13px">No upcoming appointments</p>';
-  document.getElementById('m-visits').textContent=visits.filter(v=>v.date&&v.date.startsWith(curMon())).length;
-  renderMRs();renderMRReminders();renderMRFlags();
+  // upcoming appts — v7.2: merged from BOTH sources, deduped per MR (soonest wins):
+  //  1) visits[].next  (appointments booked via Save Visit / manual visit log)
+  //  2) mrs[].suggestedNext  (appointments booked via Mark Complete / QR approval —
+  //     previously invisible here because no visit record exists)
+  const apptMap={};
+  // v7.4: a visit's next-appointment only counts if no later visit by that MR has happened
+  visits.filter(v=>v.next&&dk(v.next)>=today).forEach(v=>{
+    const k=toUpr(v.mr||'');const nx=dk(v.next);
+    if(visits.some(o=>toUpr(o.mr||'')===k&&dk(o.date)>dk(v.date)))return;
+    if(!apptMap[k]||nx<apptMap[k].next)apptMap[k]={mr:v.mr,co:v.co||'',next:nx};
+  });
+  mrs.filter(m=>m.suggestedNext&&dk(m.suggestedNext)>=today).forEach(m=>{
+    const k=toUpr(m.name||'');const nx=dk(m.suggestedNext);
+    if(!apptMap[k]||nx<apptMap[k].next)apptMap[k]={mr:m.name,co:m.co||'',next:nx};
+  });
+  const appts=Object.values(apptMap).sort((a,b)=>a.next.localeCompare(b.next));
+  // v7.2: missed appointments — booked date has passed and no visit happened on/after it.
+  // Previously these silently vanished from every view.
+  const missed=mrs.filter(m=>{const sn=dk(m.suggestedNext);return sn&&sn<today&&!visits.some(v=>toUpr(v.mr)===toUpr(m.name)&&dk(v.date)>=sn);}).sort((a,b)=>dkCmp(b.suggestedNext,a.suggestedNext));
+  const missedHtml=missed.slice(0,5).map(m=>{
+    const days=Math.abs(dayDiff(today,m.suggestedNext));
+    return`<div class="ri due" style="border-left:3px solid var(--red);padding-left:8px"><b>${m.name}</b> <span style="color:var(--text3)">${m.co||''}</span> — ⚠ Missed: <b>${fmtDate(m.suggestedNext)}</b> (${days}d ago)
+      <span style="display:inline-flex;gap:4px;margin-left:6px">
+        <button class="btn btn-xs" onclick="rebookAppt('${(m.name||'').replace(/'/g,"\\'")}',7)">+1wk</button>
+        <button class="btn btn-xs" onclick="rebookAppt('${(m.name||'').replace(/'/g,"\\'")}',14)">+2wk</button>
+        <button class="btn btn-xs" title="Dismiss this missed booking (no rebooking)" onclick="rebookAppt('${(m.name||'').replace(/'/g,"\\'")}',0)">✕</button>
+      </span></div>`;
+  }).join('');
+  const missedMore=missed.length>5?`<div style="font-size:12px;color:var(--text3);margin:2px 0 8px">…and ${missed.length-5} more missed booking(s).</div>`:'';
+  document.getElementById('d-appt').innerHTML=missedHtml+missedMore+(appts.slice(0,8).map(v=>{const diff=daysFromToday(v.next);return`<div class="ri ${diff<=3?'due':diff<=7?'soon':''}"><b>${v.mr}</b> <span style="color:var(--text3)">${v.co}</span> — Next: <b>${fmtDate(v.next)}</b> (${diff}d)</div>`}).join('')||(missedHtml?'':'<p style="color:var(--text3);font-size:13px">No upcoming appointments</p>'));
+  document.getElementById('m-visits').textContent=visits.filter(v=>dk(v.date).startsWith(curMon())).length;
+  renderMRs();renderMRReminders();renderMRFlags();renderQueueSummary();
 }
 
 // =========== POPULATE SELECTS ===========
 function popPharmaSelects(){
-  const opts=pharmas.map(p=>`<option value="${p.name}">${p.name}${p.status==='blacklisted'?' ⚠':''}</option>`).join('');
+  const opts=pharmas.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.status==='blacklisted'?' ⚠':''}</option>`).join('');
   ['dm-co','mr-co'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const v=el.value;el.innerHTML='<option value="">Select company</option>'+opts;el.value=v;});
+  if(window.refreshDatalists)refreshDatalists();
 }
 function popMRSelects(){
-  const opts=mrs.map(m=>`<option value="${m.name}">${m.name}${m.co?' — '+m.co:''}</option>`).join('');
+  const opts=mrs.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(m=>`<option value="${esc(m.name)}">${esc(m.name)}${m.co?' — '+esc(m.co):''}</option>`).join('');
   ['dm-mr','v-mr','rem-mr','vmr-sel','vhist-mr-filter','qr-mr-sel'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     const v=el.value;
     el.innerHTML=(id==='vhist-mr-filter'?'<option value="">All MRs</option>':'<option value="">Select MR</option>')+opts;
     el.value=v;
   });
+  if(window.refreshDatalists)refreshDatalists();
 }
 function popDrugSelects(){
-  const opts=drugs.map(d=>`<option value="${d.brand}">${d.brand} (${d.grp})</option>`).join('');
+  const opts=drugs.slice().sort((a,b)=>(a.brand||'').localeCompare(b.brand||'')).map(d=>`<option value="${esc(d.brand)}">${esc(d.brand)} (${esc(d.grp)})</option>`).join('');
   ['st-drug','sl-drug','po-drug'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const v=el.value;el.innerHTML='<option value="">Select drug</option>'+opts;el.value=v;});
   popSalesFilter();
   // refresh open visit drug rows
@@ -2472,11 +3297,12 @@ function popDrugSelects(){
     const sel=document.getElementById('vdr-brand-'+id);
     if(sel){const v=sel.value;sel.innerHTML='<option value="">Select drug</option>'+opts+'<option value="__new__">+ Type new drug name</option>';sel.value=v;}
   });
+  if(window.refreshDatalists)refreshDatalists();
 }
 function popSalesFilter(){
   const el=document.getElementById('sl-fdrug');if(!el)return;
   const v=el.value;
-  el.innerHTML='<option value="">All Drugs</option>'+[...new Set(sales.map(s=>s.brand))].map(b=>`<option value="${b}">${b}</option>`).join('');
+  el.innerHTML='<option value="">All Drugs</option>'+[...new Set(sales.map(s=>s.brand))].filter(Boolean).sort((a,b)=>(''+a).localeCompare(''+b)).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
   el.value=v;
 }
 function popPOVisitSel(){
@@ -2496,20 +3322,27 @@ function exportX(data,fn){
 function drugsExp(){return drugs.map(d=>({Brand:d.brand,Generic:d.gen,Group:d.grp,Company:d.co,MR:d.mr,Pack:d.pack,'MRP ₹':d.mrp,'PTR ₹':d.ptr,'Landed ₹':d.landed,'Benefit%':d.ben,Scheme:schLabel(d),Activity:d.act,'In Stock':d.inStock?'Yes':'No',Notes:d.notes}));}
 function pharmasExp(){return pharmas.map(p=>({Company:p.name,Division:p.div,Region:p.reg,Distributor:p.dist,Status:p.status,'Blacklist Reason':p.blReason,Notes:p.notes}));}
 function mrsExp(){return mrs.map(m=>({Name:m.name,Company:m.co,Division:m.div,Mobile:m.mob,Email:m.email,Territory:m.terr}));}
-function visitsExp(){return visits.flatMap(v=>v.drugs.map(vd=>({Date:v.date,MR:v.mr,Company:v.co,Brand:vd.brand,Decision:vd.dec,'Scheme':vd.sch,'Scheme Val':vd.sv,'Offered Landed ₹':vd.landed,'Benefit%':vd.ben,'Promise Date':vd.pdate||'','Drug Notes':vd.notes,'Visit Comments':v.comments,'Next Appt':v.next})));}
+// v7.4: visits with no drugs were left out of the export; dates exported in one format
+function visitsExp(){return visits.slice().sort((a,b)=>dkCmp(b.date,a.date)).flatMap(v=>{
+  const base={Date:dk(v.date)||v.date,MR:v.mr,Company:v.co};
+  const tail={'Visit Comments':v.comments,'Next Appt':dk(v.next)||v.next||'',Source:v.source==='mr_submission'?'MR Portal':'Manual'};
+  const ds=v.drugs||[];
+  if(!ds.length)return[{...base,Brand:'(no drugs discussed)',Decision:'','Scheme':'','Scheme Val':'','Offered Landed ₹':'','Benefit%':'','Promise Date':'','Drug Notes':'',...tail}];
+  return ds.map(vd=>({...base,Brand:vd.brand,Decision:vd.dec,'Scheme':vd.sch,'Scheme Val':vd.sv,'Offered Landed ₹':vd.landed,'Benefit%':vd.ben,'Promise Date':dk(vd.pdate)||'','Drug Notes':vd.notes,...tail}));});}
 function stockExp(){return stock.map(s=>{const d=drugs.find(x=>x.brand===s.brand)||{};return{Brand:s.brand,Group:d.grp||'',Company:d.co||'','Available Since':s.since,'Stock Qty':s.qty};});}
 function salesExp(){return sales.map(s=>({Brand:s.brand,Month:s.month,'Units Sold':s.units,'Revenue ₹':s.revenue,'Landed/Unit ₹':s.lc||'','Purchase Cost ₹':s.pc||'',Source:s.source}));}
 function posExp(){return pos.map(p=>({Brand:p.brand,Company:p.co,Qty:p.qty,Priority:p.pri,Instructions:p.note,Status:p.status,'Created On':p.createdOn}));}
 function reportExp(){
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
-  return drugs.sort((a,b)=>b.ben-a.ben).map(d=>{
+  return drugs.slice().sort((a,b)=>b.ben-a.ben).map(d=>{
     const sl=sales.filter(s=>s.brand===d.brand);
     const avgRev=sl.length?Math.round(sl.reduce((a,s)=>a+s.revenue,0)/sl.length):0;
     return{Brand:d.brand,Generic:d.gen,Group:d.grp,Company:d.co,Blacklisted:bl.includes(d.co)?'Yes':'No','MRP ₹':d.mrp,'Landed ₹':d.landed,'Benefit%':d.ben,Scheme:schLabel(d),Activity:d.act,'In Stock':d.inStock?'Yes':'No','Avg Monthly Rev ₹':avgRev};
   });
 }
 // =========== MR PORTAL STATE ===========
-let submissions=[], approvedSubs=[], _subStore={}, subDecisions={};
+// approvedSubs and rejectedSubs are declared at top of script (hoisted for loadAll).
+let submissions=[], _subStore={}, subDecisions={};
 let gsURL='', formURL='';
 
 function saveSettings(){
@@ -2629,6 +3462,7 @@ function ensureQueuePolling(){
   if(_queuePollTimer)return;
   _queuePollTimer=setInterval(()=>{
     if(!gsURL)return;
+    flushStatusUpdates(); // v7.2: retry any unconfirmed sheet status updates every minute
     const page=document.getElementById('page-mrportal');
     const queueTab=document.getElementById('ip-mp-queue');
     if(page&&page.classList.contains('active')&&queueTab&&queueTab.classList.contains('active')){
@@ -2639,6 +3473,7 @@ function ensureQueuePolling(){
 
 async function fetchSubmissions(silent){
   if(!gsURL){if(!silent)toast('Set up Google Sheets URL in Setup tab first','e');return;}
+  flushStatusUpdates(); // v7.2: push any unconfirmed approve/complete/reject updates first
   const el=document.getElementById('queue-list');
   if(!silent && el)el.innerHTML='<div style="color:var(--text3);font-size:13px">Fetching submissions...</div>';
   try{
@@ -2647,10 +3482,57 @@ async function fetchSubmissions(silent){
     const d=await r.json();
     if(d.error)throw new Error(d.error);
     const all=d.submissions||[];
+    // v7.1: normalize EVERY record now so .trim()/.slice()/.localeCompare() etc. are
+    // safe everywhere downstream. This is the single defensive line that prevents the
+    // whole "(s.Mobile || s.mob || '').trim is not a function" class of crashes.
+    normalizeSubmissions(all);
     const prevCount=submissions.length;
-    approvedSubs=all.filter(s=>(s['Status']||'').toLowerCase()==='approved');
-    submissions=all.filter(s=>{const st=(s['Status']||'').toLowerCase();return st==='pending'||st==='';});
+    // v7.2: if the sheet now shows a non-pending status for an id we queued a status
+    // update for, the sheet is confirmed up to date — drop it from the retry queue.
+    all.forEach(s=>{
+      const st=(s['Status']||'').toLowerCase();
+      if(st&&st!=='pending'){
+        cancelStatusUpdate(String(s['Submission ID']||s.id||''));
+        cancelStatusUpdate(_subId(s));
+      }
+    });
+    // v6: drop anything we've already approved / completed / rejected on this device
+    // _subId() handles missing/numeric/string IDs uniformly via deterministic hashing.
+    // v7.2: items the doctor restored to the queue are excluded from approvedSubs even
+    // if the sheet says approved — they're pending again until re-actioned.
+    const sheetApproved=all.filter(s=>(s['Status']||'').toLowerCase()==='approved'&&!isRestoredSub(_subId(s)));
+    const sheetApprovedIds=new Set(sheetApproved.map(s=>_subId(s)));
+    const localOnlyApproved=approvedSubs.filter(s=>{
+      const sid=_subId(s);
+      return sid && !sheetApprovedIds.has(sid) && !isRestoredSub(sid);
+    });
+    approvedSubs=[...sheetApproved,...localOnlyApproved];
+    normalizeSubmissions(approvedSubs);
+    // v7: build a Set of every previously-actioned submission ID across all three
+    // suppression layers — local processed cache, persisted approvedSubs, persisted
+    // rejectedSubs. The queue is filtered against this Set so old items never come
+    // back even on a fresh device or after a sheet status-update has silently failed.
+    const actionedIds=new Set();
+    _processedSubIds.forEach(id=>actionedIds.add(String(id)));
+    approvedSubs.forEach(s=>{const sid=_subId(s); if(sid)actionedIds.add(sid);});
+    rejectedSubs.forEach(s=>{const sid=_subId(s); if(sid)actionedIds.add(sid);});
+    submissions=all.filter(s=>{
+      const st=(s['Status']||'').toLowerCase();
+      if(st!=='pending'&&st!=='')return false;
+      const sid=_subId(s);
+      if(sid && actionedIds.has(sid))return false;
+      return true;
+    });
+    // v7.2: merge locally-restored submissions back into the queue (deduped),
+    // regardless of what the sheet says their status is.
+    normalizeSubmissions(restoredSubs);
+    const queueIds=new Set(submissions.map(s=>_subId(s)));
+    restoredSubs.forEach(s=>{
+      const sid=_subId(s);
+      if(sid && !queueIds.has(sid)){submissions.unshift(s);queueIds.add(sid);}
+    });
     renderQueue();renderApproved();
+    _saveQueueSnap();renderQueueSummary();
     if(!silent){
       toast(submissions.length+' pending submission(s) loaded');
     }else if(submissions.length>prevCount){
@@ -2668,9 +3550,26 @@ function renderQueue(){
   document.getElementById('mp-badge').textContent=pending.length;
   document.getElementById('nb-sub').textContent=pending.length;
   document.getElementById('nb-sub').style.display=pending.length?'inline-block':'none';
-  if(!pending.length){el.innerHTML='<div style="color:var(--text3);font-size:13px;padding:10px 0">No pending submissions. <button class="btn btn-sm" style="margin-left:8px" onclick="fetchSubmissions()">↻ Refresh</button></div>';return;}
-  el.innerHTML=pending.map(s=>{
-    const id=s['Submission ID']||s.id||('LOCAL_'+Date.now());
+  if(!pending.length){
+    const suppressedCount=_processedSubIds.size;
+    const suppressedNote=suppressedCount?`<div style="font-size:11px;color:var(--text3);margin-top:6px">${suppressedCount} submission(s) suppressed locally after Save Visit/Mark Complete/Reject. <button class="btn btn-xs" onclick="clearProcessedSubIds()">Clear suppression cache</button></div>`:'';
+    el.innerHTML='<div style="color:var(--text3);font-size:13px;padding:10px 0">No pending submissions. <button class="btn btn-sm" style="margin-left:8px" onclick="fetchSubmissions()">↻ Refresh</button>'+suppressedNote+'</div>';
+    return;
+  }
+  // v7.4: oldest first, so nothing waits forever at the bottom
+  const ordered=pending.slice().sort((a,b)=>String(a['Timestamp']||a.submitted||'').localeCompare(String(b['Timestamp']||b.submitted||'')));
+  el.innerHTML=ordered.map(s=>{
+    // v6 fix: if submission has no Submission ID/id, attach a stable synthetic one (deterministic
+    // hash of MR + date + drugs so re-renders and re-fetches reuse the same key)
+    let id=s['Submission ID']||s.id;
+    if(!id){
+      // deterministic hash of distinguishing fields — same submission always hashes to same id
+      const sig=[s['MR Name']||s.mr||'',s['Visit Date']||s.date||'',s['Mobile']||s.mob||'',(s['Drugs JSON']||s.drugs||'').slice(0,80)].join('|');
+      let h=0;for(let i=0;i<sig.length;i++){h=((h<<5)-h+sig.charCodeAt(i))|0;}
+      id='LOCAL_'+Math.abs(h).toString(36);
+      s.id=id; // pin onto object so subsequent renders use the same id
+    }
+    id=String(id);
     const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
     const nmos_data=parseNMOs(s['NMOs JSON']||s.nmos||'[]');
     const mrName=s['MR Name']||s.mr||'Unknown MR';
@@ -2682,10 +3581,12 @@ function renderQueue(){
     const visitDate=s['Visit Date']||s.date||'';
     const nextDate=s['Next Visit']||s.next||'';
     const dupeAlert=mrs.filter(m=>m.co===toUpr(coName)&&m.div===toUpr(div)&&m.name!==toUpr(mrName));
+    const subDay=dk(s['Timestamp']||s.submitted||'');
+    const waitDays=subDay?-daysFromToday(subDay):0;
     // Off-appointment-date check: compare submitted visit date vs MR's previously booked next-appt
-    const mrInDb=mrs.find(m=>m.name.toUpperCase()===toUpr(mrName));
+    const mrInDb=mrs.find(m=>String(m.name||'').toUpperCase()===toUpr(mrName));
     let offDateAlert=null;
-    if(mrInDb&&mrInDb.suggestedNext&&visitDate){
+    if(mrInDb&&dk(mrInDb.suggestedNext)&&visitDate){
       const diff=Math.abs(dayDiff(visitDate,mrInDb.suggestedNext));
       if(diff>=1){
         offDateAlert={booked:mrInDb.suggestedNext,visited:visitDate,diff};
@@ -2696,10 +3597,10 @@ function renderQueue(){
     return`<div class="card" style="margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
-          <div style="font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.02em">${mrName}${dupeAlert.length?'<span class="badge ba" style="margin-left:6px;font-size:10px">⚠ DUPLICATE MR</span>':''}</div>
-          <div style="font-size:12px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.02em">${[coName,div].filter(Boolean).join(' / ')}</div>
-          <div style="font-size:12px;color:var(--text3);margin-top:1px">${[mob?'📱 '+mob:'',email?'✉ '+email:'',terr?'📍 '+toUpr(terr):''].filter(Boolean).join('  ')}</div>
-          <div style="font-size:12px;color:var(--text3);margin-top:2px">Visit: <b>${visitDate?fmtDate(visitDate):'—'}</b>${nextDate?' | Next: <b style="color:var(--accent)">'+fmtDate(nextDate)+'</b>':''} | Submitted: ${(s['Timestamp']||s.submitted||'').slice(0,10)}</div>
+          <div style="font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.02em">${esc(mrName)}${waitDays>=7?`<span class="age-badge">WAITING ${waitDays} DAYS</span>`:''}${dupeAlert.length?'<span class="badge ba" style="margin-left:6px;font-size:10px">⚠ DUPLICATE MR</span>':''}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.02em">${esc([coName,div].filter(Boolean).join(' / '))}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:1px">${esc([mob?'📱 '+mob:'',email?'✉ '+email:'',terr?'📍 '+toUpr(terr):''].filter(Boolean).join('  '))}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Visit: <b>${visitDate?fmtDate(visitDate):'—'}</b>${nextDate?' | Next: <b style="color:var(--accent)">'+fmtDate(nextDate)+'</b>':''} | Submitted: ${subDay?fmtDate(subDay):'—'}</div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap">
           <button class="btn btn-p btn-sm" title="Save full visit: logs all drugs, decisions, creates Purchase Notes for Yes drugs, books next appointment" onclick="approveSubmission('${id}',_subStore['${sKey}'])">💾 Save Visit (full log)</button>
@@ -2709,27 +3610,29 @@ function renderQueue(){
       </div>
       ${offDateAlert?`<div style="background:var(--rl);border:1px solid #f5a5a5;border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:10px;color:var(--red)">⚠ <b>OFF BOOKED APPOINTMENT DATE.</b> Booked: <b>${fmtDate(offDateAlert.booked)}</b> · Visited: <b>${fmtDate(offDateAlert.visited)}</b> · Difference: ${offDateAlert.diff} day${offDateAlert.diff>1?'s':''}.</div>`:''}
       ${dupeAlert.length?`<div style="background:var(--aml);border:1px solid #f5c170;border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:10px">⚠ <b>Duplicate MR:</b> ${dupeAlert.map(m=>toUpr(m.name)).join(', ')} also registered for ${toUpr(coName)}/${toUpr(div)}. Remove old MR in MR Master if no longer active.</div>`:''}
-      ${s['General Notes']||s.notes?`<div style="font-size:12px;color:var(--text2);background:var(--surface2);border-radius:var(--r);padding:8px 11px;margin-bottom:10px;font-style:italic;text-transform:uppercase;letter-spacing:.02em">"${s['General Notes']||s.notes}"</div>`:''}
+      ${s['General Notes']||s.notes?`<div style="font-size:12px;color:var(--text2);background:var(--surface2);border-radius:var(--r);padding:8px 11px;margin-bottom:10px;font-style:italic;text-transform:uppercase;letter-spacing:.02em">"${esc(s['General Notes']||s.notes)}"</div>`:''}
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Drugs discussed (${drugs_data.length}) — set your decision on each drug</div>
       ${drugs_data.length===0?'<div style="color:var(--text3);font-size:12px;padding:6px 0;font-style:italic">No drugs were discussed in this visit.</div>':''}
       ${drugs_data.map((d,i)=>{
         const dKey=sKey+'_d'+i; _subStore[dKey]=d;
         const dbDrug=drugs.find(x=>x.brand.toLowerCase()===(d.brand||'').toLowerCase());
         const mrp=parseFloat(d.mrp)||0,ptr=parseFloat(d.ptr)||0;
-        const ben=mrp&&ptr?((mrp-ptr)/mrp*100).toFixed(1):null;
+        // v7.4: include the scheme, like everywhere else in PharmaCom
+        const subLanded=mrp?calcLanded(mrp,ptr,d.sch||'none',parseFloat(d.sv)||0,parseFloat(d.sf)||1):0;
+        const ben=mrp&&subLanded?calcBen(mrp,subLanded).toFixed(1):null;
         const brand=(d.brand||'').replace(/['"<>&]/g,c=>({'\'':'&#39;','"':'&quot;','<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
         return`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:7px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:5px;margin-bottom:8px">
             <div>
-              <b style="font-size:14px;text-transform:uppercase;letter-spacing:.02em">${d.brand||'—'}</b>
-              ${d.gen?`<div style="font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.02em">${d.gen}${d.pack?' · '+d.pack:''}</div>`:''}
-              ${d.ind?`<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.02em">Indication: ${d.ind}</div>`:''}
+              <b style="font-size:14px;text-transform:uppercase;letter-spacing:.02em">${esc(d.brand||'—')}</b>
+              ${d.gen?`<div style="font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.02em">${esc(d.gen)}${d.pack?' · '+esc(d.pack):''}</div>`:''}
+              ${d.ind?`<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.02em">Indication: ${esc(d.ind)}</div>`:''}
               ${dbDrug?`<div style="font-size:11px;color:var(--accent);margin-top:2px">In Drug Master — Group: ${dbDrug.grp}</div>`:'<div style="font-size:11px;color:var(--amber);margin-top:2px">Not in Drug Master yet</div>'}
             </div>
-            <div style="text-align:right;font-size:12px">${mrp?'MRP ₹'+mrp:''}${ptr?' → ₹'+ptr:''}${ben?` <b style="color:var(--accent)">(${ben}%)</b>`:''}</div>
+            <div style="text-align:right;font-size:12px">${mrp?'MRP ₹'+mrp:''}${ptr?' · PTR ₹'+ptr:''}${subLanded?' → landed ₹'+subLanded:''}${ben?` <b style="color:var(--accent)">(${ben}%)</b>`:''}</div>
           </div>
-          ${d.sch&&d.sch!=='none'?`<div style="font-size:11px;color:var(--accent);margin-bottom:6px">Scheme: ${d.sch==='fq'?(d.sv||'?')+'+'+(d.sf||1)+' Free':d.sch==='lp'?'-'+(d.sv||'?')+'% landing':d.act||'Activity'}</div>`:''}
-          ${d.notes?`<div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-style:italic;text-transform:uppercase;letter-spacing:.02em">${d.notes}</div>`:''}
+          ${d.sch&&d.sch!=='none'?`<div style="font-size:11px;color:var(--accent);margin-bottom:6px">Scheme: ${esc(d.sch==='fq'?(d.sv||'?')+'+'+(d.sf||1)+' Free':d.sch==='lp'?'-'+(d.sv||'?')+'% landing':d.act||'Activity')}</div>`:''}
+          ${d.notes?`<div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-style:italic;text-transform:uppercase;letter-spacing:.02em">${esc(d.notes)}</div>`:''}
           <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Your Decision</div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:6px">
             <button id="dec-yes-${id}-${i}" class="btn btn-xs" onclick="setSubDec('${id}',${i},'yes')">✓ Yes</button>
@@ -2738,18 +3641,42 @@ function renderQueue(){
             <button id="dec-no-${id}-${i}" class="btn btn-xs" onclick="setSubDec('${id}',${i},'no')">✗ No</button>
           </div>
           <div id="dec-pdate-${id}-${i}" style="display:none;margin-bottom:6px">
-            <input type="date" id="dec-pdate-val-${id}-${i}" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">
+            <input type="date" id="dec-pdate-val-${id}-${i}" onchange="setSubPdate('${id}',${i},this.value)" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-            <button class="btn btn-xs btn-p" onclick="addDrugFromSubmission('${brand}',_subStore['${dKey}'],_subStore['${sKey}'])">${dbDrug?'Update Drug Master':'Add to Drug Master (assign group)'}</button>
-            <button class="btn btn-xs" onclick="approveSingleDrug('${id}','${brand}',_subStore['${dKey}'],_subStore['${sKey}'],${i})">Add to visit log only</button>
+            <button class="btn btn-xs btn-p" onclick="addDrugFromSubmission(_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'])">${dbDrug?'Update Drug Master':'Add to Drug Master (assign group)'}</button>
+            <button class="btn btn-xs" onclick="approveSingleDrug('${id}',_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'],${i})">Add to visit log only</button>
           </div>
         </div>`;
       }).join('')}
-      ${nmos_data.length?`<div style="margin-top:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Non-monetary offers</div>${nmos_data.map(n=>`<span class="badge bp" style="margin-right:4px;margin-bottom:4px">${n.type}: ${(n.desc||'').slice(0,30)}</span>`).join('')}</div>`:''}
-      ${nextDate?`<div style="font-size:12px;margin-top:10px;color:var(--accent)">📅 Next appointment requested: <b>${fmtDate(nextDate)}</b> — auto-fills in Visit Log when this MR is selected</div>`:''}
+      ${nmos_data.length?`<div style="margin-top:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Non-monetary offers</div>${nmos_data.map(n=>`<span class="badge bp" style="margin-right:4px;margin-bottom:4px">${esc(n.type)}: ${esc((n.desc||'').slice(0,30))}</span>`).join('')}</div>`:''}
+      ${nextDate?`<div style="font-size:12px;margin-top:10px;color:var(--accent)">📅 Next appointment requested: <b>${fmtDate(nextDate)}</b> — auto-fills in Visit Log when this MR is selected${dk(nextDate)&&dk(nextDate)<tod()?' <span class="badge ba" style="font-size:10px;margin-left:4px">⚠ DATE IS IN THE PAST</span>':''}</div>`:''}
     </div>`;
   }).join('');
+  // v7: re-apply persisted decisions to the freshly rendered buttons
+  restoreSubDecisionsVisuals();
+}
+
+// v7: re-apply visual state for any decisions persisted in subDecisions onto the
+// queue cards we just rendered. Without this, a refresh mid-triage shows the data
+// (getSubDec still returns the right value) but the button highlight is gone.
+function restoreSubDecisionsVisuals(){
+  Object.keys(subDecisions||{}).forEach(subId=>{
+    const perDrug=subDecisions[subId]||{};
+    Object.keys(perDrug).forEach(idx=>{
+      const stored=_decOf(perDrug[idx]);
+      if(!stored)return;
+      // Re-call setSubDec to apply the visual; it will write subDecisions back to
+      // the same value, save once, no harm done.
+      const btn=document.getElementById('dec-'+stored.dec+'-'+subId+'-'+idx);
+      if(btn)setSubDec(subId,parseInt(idx,10),stored.dec);
+      // v7.2: also restore the persisted promised-by date into the input
+      if(stored.pdate){
+        const inp=document.getElementById('dec-pdate-val-'+subId+'-'+idx);
+        if(inp&&!inp.value)inp.value=stored.pdate;
+      }
+    });
+  });
 }
 
 
@@ -2757,9 +3684,19 @@ function parseDrugs(json){try{return JSON.parse(json);}catch{return[];}}
 function parseNMOs(json){try{return JSON.parse(json);}catch{return[];}}
 
 // ── Decision pills for approval queue
+// v7.2: subDecisions values are now {dec, pdate} objects so the promised-by date
+// survives a refresh mid-triage (it was previously read from the DOM only and
+// silently lost). Old string-format values from v7.x localStorage still work.
+function _decOf(v){
+  if(v==null)return null;
+  if(typeof v==='string')return{dec:v,pdate:''};
+  return{dec:v.dec||'discussed',pdate:v.pdate||''};
+}
 function setSubDec(subId,idx,dec){
   if(!subDecisions[subId])subDecisions[subId]={};
-  subDecisions[subId][idx]=dec;
+  const prev=_decOf(subDecisions[subId][idx])||{pdate:''};
+  subDecisions[subId][idx]={dec,pdate:prev.pdate||''};
+  saveSubDecisions(); // v7: persist so a refresh mid-triage doesn't lose decisions
   ['yes','maybe','promised','no'].forEach(d=>{
     const btn=document.getElementById('dec-'+d+'-'+subId+'-'+idx);
     if(!btn)return;
@@ -2772,9 +3709,19 @@ function setSubDec(subId,idx,dec){
   const pd=document.getElementById('dec-pdate-'+subId+'-'+idx);
   if(pd)pd.style.display=dec==='promised'?'block':'none';
 }
+// v7.2: called from the promised-date input's onchange
+function setSubPdate(subId,idx,val){
+  if(!subDecisions[subId])subDecisions[subId]={};
+  const prev=_decOf(subDecisions[subId][idx])||{dec:'promised'};
+  subDecisions[subId][idx]={dec:prev.dec||'promised',pdate:val||''};
+  saveSubDecisions();
+}
 function getSubDec(subId,idx){
-  const dec=(subDecisions[subId]||{})[idx]||'discussed';
-  const pdate=dec==='promised'?(document.getElementById('dec-pdate-val-'+subId+'-'+idx)?.value||''):'';
+  const stored=_decOf((subDecisions[subId]||{})[idx])||{dec:'discussed',pdate:''};
+  const dec=stored.dec||'discussed';
+  // DOM value wins if present (user just typed it); persisted value is the fallback
+  const domVal=document.getElementById('dec-pdate-val-'+subId+'-'+idx)?.value||'';
+  const pdate=dec==='promised'?(domVal||stored.pdate||''):'';
   return{dec,pdate};
 }
 
@@ -2808,7 +3755,8 @@ function downloadBlankQR(){
 
 function subToVisitDrug(d,subId,idx){
   const mrp=parseFloat(d.mrp)||0,ptr=parseFloat(d.ptr)||0;
-  const landed=ptr||mrp*0.85;
+  // v7.4: landed price now includes the MR's scheme (it was PTR only)
+  const landed=calcLanded(mrp,ptr,d.sch||'none',parseFloat(d.sv)||0,parseFloat(d.sf)||1);
   const{dec,pdate}=(subId!==undefined&&idx!==undefined)?getSubDec(subId,idx):{dec:d.dec||'discussed',pdate:d.pdate||''};
   return{brand:toUpr(d.brand)||'',gen:toUpr(d.gen)||'',pack:toUpr(d.pack)||'',ind:toUpr(d.ind)||'',
     dec,pdate,sch:d.sch||'none',sv:parseFloat(d.sv)||0,sf:parseFloat(d.sf)||1,act:toUpr(d.act)||'',
@@ -2819,19 +3767,43 @@ function subToVisitDrug(d,subId,idx){
 
 // Auto-save MR profile to MR Master + Pharma Master on approval
 // All MR-submitted text values are stored in CAPITALS in the masters
+// v7: hardened — defensive .name guards, MR-Master company fallback, visible toasts
+//     when fields are blank (instead of silent skip).
 function autoSaveMRProfile(s){
-  const mrName=toUpr((s['MR Name']||s.mr||'').trim());
-  const coName=toUpr((s['Company']||s.co||'').trim());
-  const div=toUpr((s['Division']||s.div||'').trim());
-  const mob=(s['Mobile']||s.mob||'').trim();
-  const email=(s['Email']||s.email||'').trim();
-  const terr=toUpr((s['Territory']||s.terr||'').trim());
-  if(!mrName)return;
+  const mrName=toUpr(String(s['MR Name']||s.mr||'').trim());
+  let coName=toUpr(String(s['Company']||s.co||'').trim());
+  const div=toUpr(String(s['Division']||s.div||'').trim());
+  const mob=String(s['Mobile']||s.mob||'').trim();
+  const email=String(s['Email']||s.email||'').trim();
+  const terr=toUpr(String(s['Territory']||s.terr||'').trim());
+  if(!mrName){
+    toast('⚠ Submission has blank MR name — nothing added to MR Master','e');
+    return;
+  }
 
-  // 1. Auto-save / update Pharma Master (case-insensitive match)
-  if(coName&&!pharmas.find(p=>p.name.toUpperCase()===coName)){
-    pharmas.push({id:Date.now()+Math.random(),name:coName,div,reg:'',dist:'',notes:'AUTO-CREATED FROM MR SUBMISSION',status:'active',blReason:''});
-    renderPharmas();popPharmaSelects();toast('Pharma Master: company "'+coName+'" auto-added');
+  // v7: if the submission's company is blank but the MR is already in MR Master with
+  // a company on file, use that. Common case: MR submits via their existing-MR QR
+  // link and the form skips the company field because it was prefilled.
+  if(!coName){
+    const existingMR=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
+    if(existingMR && existingMR.co){
+      coName=String(existingMR.co).toUpperCase();
+      // Mirror back onto the submission object so callers (visit log, NMOs, POs) see it
+      s['Company']=coName;
+    }
+  }
+
+  // 1. Auto-save / update Pharma Master (case-insensitive match, defensive against missing .name)
+  if(coName){
+    const dup=pharmas.find(p=>String(p.name||'').toUpperCase()===coName);
+    if(!dup){
+      pharmas.push({id:Date.now()+Math.random(),name:coName,div,reg:'',dist:'',notes:'AUTO-CREATED FROM MR SUBMISSION',status:'active',blReason:''});
+      renderPharmas();popPharmaSelects();
+      toast('Pharma Master: company "'+coName+'" auto-added');
+    }
+  } else {
+    // visible warning so the doctor knows nothing landed in Pharma Master
+    toast('⚠ Company field blank in submission — not added to Pharma Master','e');
   }
 
   // 2. Check for duplicate MR — same company + division, different name
@@ -2844,8 +3816,8 @@ function autoSaveMRProfile(s){
     toast('⚠ Duplicate MR flag: same company+division — check MR Master','i');
   }
 
-  // 3. Auto-save / update MR Master (case-insensitive match)
-  const existing=mrs.find(m=>m.name.toUpperCase()===mrName);
+  // 3. Auto-save / update MR Master (case-insensitive match, defensive against missing .name)
+  const existing=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
   if(existing){
     // Normalize existing record to caps too
     existing.name=mrName;
@@ -2856,8 +3828,15 @@ function autoSaveMRProfile(s){
     if(coName&&coName!==existing.co)existing.co=coName;
     toast('MR Master updated: '+mrName);
   } else {
+    // v7.4: flag a new MR whose mobile is already saved under another name
+    const sameMob=mob?mrs.find(m=>m.mob&&normMob(m.mob)===normMob(mob)):null;
     mrs.push({id:Date.now(),name:mrName,co:coName,div,mob,email,terr});
     toast('MR Master: "'+mrName+'" auto-added');
+    if(sameMob){
+      mrFlags.push({id:'MOB_'+Date.now(),type:'same_mobile',msg:`MR "${mrName}" has the same mobile (${mob}) as "${sameMob.name}". If they're the same person, use Merge under "Same mobile number" below.`,date:tod(),mrName,resolved:false});
+      renderMRFlags();
+      toast('⚠ Same mobile as '+sameMob.name+' — check MR Master','i');
+    }
   }
   renderMRs();popMRSelects();
 }
@@ -2867,6 +3846,10 @@ function autoSaveMRProfile(s){
 // the off-date warning has something to compare against
 function autoFillNextAppt(mrName, nextDate){
   if(!nextDate||!mrName)return;
+  // v7.2: warn (but don't block) if the booked appointment is already in the past —
+  // it would land straight in the Missed Appointments strip.
+  nextDate=dk(nextDate)||nextDate;
+  if(nextDate<tod())toast('⚠ Next appointment '+fmtDate(nextDate)+' is in the past — it will show under Missed Appointments on the dashboard','i');
   const upName=toUpr(mrName);
   const mrSel=document.getElementById('v-mr');
   if(mrSel&&toUpr(mrSel.value)===upName){
@@ -2878,58 +3861,226 @@ function autoFillNextAppt(mrName, nextDate){
   if(m){m.suggestedNext=nextDate;renderMRs();popMRSelects();}
 }
 
+// v7.2: rebook a missed appointment from the dashboard strip.
+// days=0 dismisses the missed booking (clears suggestedNext) without rebooking.
+function rebookAppt(mrName, days){
+  const m=mrs.find(x=>toUpr(x.name)===toUpr(mrName));
+  if(!m){toast('MR not found in MR Master','e');return;}
+  if(!days){
+    delete m.suggestedNext;
+    saveAll();updDash();renderMRs();
+    toast('Missed booking dismissed for '+toUpr(mrName),'i');
+    return;
+  }
+  m.suggestedNext=addDays(days);
+  saveAll();updDash();renderMRs();popMRSelects();
+  toast(toUpr(mrName)+' rebooked for '+fmtDate(m.suggestedNext));
+}
+
+// v7: Floating prompt for the "Next Appointment" date when the MR didn't fill it
+// in their submission. Replaces the old behaviour of silently logging the visit
+// with no next-appt and forcing the doctor to navigate to MR Visits page to add it.
+function _promptForNextAppt(defaultDate, onChosen){
+  const today=tod();
+  const safeDef=defaultDate||today;
+  const body=`
+    <p style="margin-bottom:10px">The MR didn't fill <b>Next Appointment</b> in their submission. Set it now so you don't have to open MR Visits afterwards.</p>
+    <div style="margin-bottom:8px">
+      <input type="date" id="next-appt-prompt-input" value="${safeDef}" min="${today}"
+             style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text)">
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;font-size:12px">
+      <button class="btn btn-xs" onclick="_setNextApptChip(7)">+1 week</button>
+      <button class="btn btn-xs" onclick="_setNextApptChip(14)">+2 weeks</button>
+      <button class="btn btn-xs" onclick="_setNextApptChip(30)">+1 month</button>
+      <button class="btn btn-xs" onclick="_setNextApptChip(60)">+2 months</button>
+    </div>
+  `;
+  showDupeModal({
+    title:'Next appointment date',
+    body,
+    buttons:[
+      {label:'Save with this date', cls:'btn-p', action:()=>{
+        const v=document.getElementById('next-appt-prompt-input')?.value||'';
+        // v7.2: guard against accidentally booking in the past
+        if(v&&v<tod()&&!confirm('That date ('+fmtDate(v)+') is in the past — the appointment will immediately show as MISSED on the dashboard. Use it anyway?')){
+          _promptForNextAppt(v,onChosen); // re-open with the same value so nothing is lost
+          return;
+        }
+        onChosen(v);
+      }},
+      {label:'Skip (no next date)', cls:'', action:()=>onChosen('')}
+    ]
+  });
+}
+function _setNextApptChip(days){
+  const iso=addDays(days);
+  const inp=document.getElementById('next-appt-prompt-input');
+  if(inp)inp.value=iso;
+}
+
 // Full approval — all drugs go to visit log, no drug master save yet
+// v7: now does a pre-flight: enriches blank Company from MR Master and prompts
+// inline for Next Appointment when the MR didn't fill it. Once those gaps are
+// filled (or skipped), the actual write happens in _approveSubmissionCommit.
 function approveSubmission(id,s){
   if(typeof s==='string')try{s=JSON.parse(s);}catch{}
+  if(!s||typeof s!=='object'){toast('Submission data missing — refresh queue','e');return;}
+  // Pre-flight 1: enrich blank Company from MR Master if we recognise the MR.
+  // autoSaveMRProfile also does this, but doing it here keeps the visit's `co`
+  // field accurate and lets the duplicate-MR check use the right company.
+  const mrName=toUpr(String(s['MR Name']||s.mr||'').trim());
+  if(!toUpr(String(s['Company']||s.co||'').trim()) && mrName){
+    const existingMR=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
+    if(existingMR && existingMR.co)s['Company']=String(existingMR.co).toUpperCase();
+  }
+  // Pre-flight 2: prompt for Next Appointment if missing
+  const nextDate=String(s['Next Visit']||s.next||'').trim();
+  if(!nextDate){
+    _promptForNextAppt('', chosen=>{
+      if(chosen)s['Next Visit']=chosen;
+      _approveSubmissionCommit(id,s);
+    });
+    return;
+  }
+  _approveSubmissionCommit(id,s);
+}
+
+function _approveSubmissionCommit(id,s){
   const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
   const nmos_data=parseNMOs(s['NMOs JSON']||s.nmos||'[]');
   const mrName=toUpr(s['MR Name']||s.mr||'');
   const coNameRaw=toUpr(s['Company']||s.co||'');
   const nextDate=s['Next Visit']||s.next||'';
-  autoSaveMRProfile(s); // saves master records in CAPS
+  const sid=_subId(s);
+  // v7.2: snapshot everything Undo needs BEFORE writing
+  const undoSnap={
+    sid, id:String(id),
+    sub:{...s},
+    decisions:JSON.parse(JSON.stringify(subDecisions[id]||subDecisions[sid]||null)),
+    prevSuggestedNext:null,
+    visitId:null, nmoIds:[], poIds:[]
+  };
+  autoSaveMRProfile(s); // saves master records in CAPS, may hydrate s['Company'] from MR Master
   const mrObj=mrs.find(m=>m.name===mrName)||{};
+  undoSnap.prevSuggestedNext=mrObj.suggestedNext||null;
   const visitDate=s['Visit Date']||s.date||tod();
+  const effectiveCo=mrObj.co||toUpr(s['Company']||s.co||'')||coNameRaw;
+  const visitId=Date.now();
+  undoSnap.visitId=visitId;
   visits.push({
-    id:Date.now(),mr:mrName,co:mrObj.co||coNameRaw,
+    id:visitId,mr:mrName,co:effectiveCo,
     date:visitDate,next:nextDate,
     drugs:drugs_data.map((d,idx)=>subToVisitDrug(d,id,idx)),
     comments:toUpr(s['General Notes']||s.notes||''),
     action:'none',nmos:nmos_data.map(n=>({...n,type:toUpr(n.type),desc:toUpr(n.desc)})),source:'mr_submission',subId:id
   });
-  nmos_data.forEach(n=>nmos.push({...n,type:toUpr(n.type),desc:toUpr(n.desc),mr:mrName,co:mrObj.co||coNameRaw,date:visitDate,id:Date.now()+Math.random()}));
+  nmos_data.forEach(n=>{
+    const nid=Date.now()+Math.random();
+    undoSnap.nmoIds.push(nid);
+    nmos.push({...n,type:toUpr(n.type),desc:toUpr(n.desc),mr:mrName,co:effectiveCo,date:visitDate,id:nid});
+  });
   // auto PO for "yes" decisions
   drugs_data.forEach((d,idx)=>{
     const{dec}=getSubDec(id,idx);
-    if(dec==='yes')pos.push({id:Date.now()+Math.random(),brand:toUpr(d.brand),co:mrObj.co||coNameRaw,qty:0,pri:'Normal',note:'FROM MR VISIT WITH '+mrName+' ON '+visitDate,status:'pending',createdOn:tod()});
+    if(dec==='yes'){
+      const pid=Date.now()+Math.random();
+      undoSnap.poIds.push(pid);
+      pos.push({id:pid,brand:toUpr(d.brand),co:effectiveCo,qty:0,pri:'Normal',note:'FROM MR VISIT WITH '+mrName+' ON '+visitDate,status:'pending',createdOn:tod()});
+    }
   });
   approvedSubs.push({...s,approvedOn:tod()});
-  submissions=submissions.filter(x=>(x['Submission ID']||x.id)!==id);
-  // Clear booked-appointment marker now that visit happened
-  if(mrObj&&mrObj.suggestedNext===s['Visit Date']){
+  // v6: mark using the canonical _subId so re-fetches with type-mismatched IDs still match
+  markSubProcessed(sid||id);
+  // v7.2: this item is no longer "restored" (if it was) — it's been re-actioned
+  removeRestoredSub(sid);
+  // v7: clear persisted decisions for this submission — it's been processed
+  clearSubDecisionsFor(id);
+  clearSubDecisionsFor(sid);
+  // (markSubProcessed re-filters submissions[] internally as the source of truth)
+  // v7 fix: clear booked-appointment marker if the submitted visit date is on or after
+  // the booked date (matches manual logVisit behaviour). Strict equality
+  // missed cases where doc actually visited a day or two off the booked date.
+  if(mrObj&&mrObj.suggestedNext&&visitDate&&dk(visitDate)>=dk(mrObj.suggestedNext)){
     delete mrObj.suggestedNext;
   }
   // Set new next-appointment if MR submitted one
   autoFillNextAppt(mrName,nextDate);
-  if(gsURL)fetch(gsURL+'?action=approve&id='+id+'&by=admin').catch(()=>{});
+  // v7.2: status update goes through the persistent retry queue. The 12s delay is
+  // the Undo window — nothing reaches the sheet until it passes.
+  queueStatusUpdate(id,{action:'approve',by:'admin'},12000);
   saveAll();
   renderQueue();renderApproved();renderVisits();updDash();renderNMOs();renderPOs();popDrugSelects();
-  toast('Visit saved — '+drugs_data.length+' drug(s) in visit log. Add drug group in Drug Master to save drugs.');
+  toastUndo('Visit saved — '+drugs_data.length+' drug(s) in visit log.',()=>_undoDecision('approve',undoSnap));
+}
+
+// v7.2: shared Undo for Save Visit / Mark Complete / Reject. Removes exactly the
+// records that the action created, restores prior state, cancels the (not yet
+// sent) sheet status update, and puts the submission back at the top of the queue.
+function _undoDecision(kind,snap){
+  cancelStatusUpdate(snap.id);
+  cancelStatusUpdate(snap.sid);
+  if(kind==='approve'){
+    if(snap.visitId!=null)visits=visits.filter(v=>v.id!==snap.visitId);
+    if(snap.nmoIds.length)nmos=nmos.filter(n=>!snap.nmoIds.includes(n.id));
+    if(snap.poIds.length)pos=pos.filter(p=>!snap.poIds.includes(p.id));
+  }
+  // remove the Decision History entry this action created (newest matching sid)
+  if(kind==='reject'){
+    for(let i=rejectedSubs.length-1;i>=0;i--){
+      if(_subId(rejectedSubs[i])===snap.sid){rejectedSubs.splice(i,1);break;}
+    }
+  } else {
+    for(let i=approvedSubs.length-1;i>=0;i--){
+      if(_subId(approvedSubs[i])===snap.sid){approvedSubs.splice(i,1);break;}
+    }
+  }
+  // un-suppress
+  _processedSubIds.delete(snap.sid);
+  _processedSubIds.delete(snap.id);
+  saveProcessedSubIds();
+  // restore booked appointment marker if approve had cleared/changed it
+  const mrObj=mrs.find(m=>m.name===toUpr(snap.sub['MR Name']||snap.sub.mr||''));
+  if(mrObj){
+    if(snap.prevSuggestedNext)mrObj.suggestedNext=snap.prevSuggestedNext;
+    else if(kind!=='reject')delete mrObj.suggestedNext;
+  }
+  // restore in-progress per-drug decisions
+  if(snap.decisions){subDecisions[snap.id]=snap.decisions;saveSubDecisions();}
+  // put the submission back in the queue (and persist as restored so a re-fetch
+  // can't hide it even if the sheet was already updated)
+  addRestoredSub(snap.sub);
+  if(!submissions.some(x=>_subId(x)===snap.sid))submissions.unshift(normalizeSubmission({...snap.sub}));
+  saveAll();
+  renderQueue();renderApproved();renderVisits();updDash();renderNMOs();renderPOs();renderMRs();
+  toast('Undone — submission is back in the queue','i');
 }
 
 // Approve single drug — visit log only
+// v7: now also saves MR + company to masters (was inconsistent with main approve flow).
 function approveSingleDrug(subId,brand,drug,s,idx){
   if(typeof drug==='string')try{drug=JSON.parse(drug);}catch{}
   if(typeof s==='string')try{s=JSON.parse(s);}catch{}
+  if(!s||typeof s!=='object'){toast('Submission data missing — refresh queue','e');return;}
+  // v7: same MR-Master company fallback as the main approve flow
   const mrName=toUpr(s['MR Name']||s.mr||'');
+  if(!toUpr(String(s['Company']||s.co||'').trim()) && mrName){
+    const existingMR=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
+    if(existingMR && existingMR.co)s['Company']=String(existingMR.co).toUpperCase();
+  }
+  // v7: ensure masters get the MR + company — prevents "I added one drug but the MR
+  // never showed up in MR Master" surprise.
+  autoSaveMRProfile(s);
   const mrObj=mrs.find(m=>m.name===mrName)||{};
   const visitDate=s['Visit Date']||s.date||tod();
-  let v=visits.find(x=>x.mr===mrName&&x.date===visitDate&&x.source==='mr_submission');
+  let v=visits.find(x=>x.mr===mrName&&dk(x.date)===dk(visitDate)&&x.source==='mr_submission');
   const vd=subToVisitDrug(drug,subId,idx||0);
   const upBrand=toUpr(brand);
   if(v){if(!v.drugs.find(x=>x.brand===upBrand))v.drugs.push(vd);}
   else visits.push({id:Date.now(),mr:mrName,co:mrObj.co||toUpr(s['Company']||s.co||''),date:visitDate,next:s['Next Visit']||s.next||'',drugs:[vd],comments:'',action:'none',nmos:[],source:'mr_submission',subId});
   saveAll();
-  renderVisits();updDash();toast('"'+upBrand+'" added to visit log. Assign drug group to add to Drug Master.');
+  renderVisits();renderMRs();renderPharmas();updDash();
+  toast('"'+upBrand+'" added to visit log. Assign drug group to add to Drug Master.');
 }
 
 // Open drug master add form pre-filled with submission data — requires group to save
@@ -2950,9 +4101,12 @@ function addDrugFromSubmission(brand,d,s){
   }
   // Auto-set company & MR from submission
   const mrName=toUpr(s['MR Name']||s.mr||'');
-  const coName=toUpr(s['Company']||s.co||'')||mrName;
-  if(coName)document.getElementById('dm-co').value=coName;
-  if(mrName)document.getElementById('dm-mr').value=mrName;
+  // v7.4: a blank company used to be filled with the MR's name
+  const coName=toUpr(s['Company']||s.co||'')||'';
+  const coMatch=pharmas.find(p=>sameName(p.name,coName));
+  if(coName)_ensureOpt(document.getElementById('dm-co'),coMatch?coMatch.name:coName);
+  const mrMatch=mrs.find(m=>sameName(m.name,mrName));
+  if(mrName)_ensureOpt(document.getElementById('dm-mr'),mrMatch?mrMatch.name:mrName);
   dmCoChanged();dmMrChanged();
   autoLanded();
   _pendingDrugFromSub={brand,d,s};
@@ -2982,26 +4136,87 @@ function updateDrugMaster(brand,d,s){
   renderDrugs();saveAll();toast('Drug master updated: '+drug.brand);
 }
 
-async function rejectSubmission(id){
-  const reason=prompt('Reason for rejection (optional):');
-  if(reason===null)return;
-  submissions=submissions.filter(s=>(s['Submission ID']||s.id)!==id);
-  if(gsURL)fetch(gsURL+'?action=reject&id='+id+'&reason='+encodeURIComponent(reason)).catch(()=>{});
-  renderQueue();toast('Submission rejected','i');
+// v7.2: reject now uses the floating panel (prompt() is blocked in some Android
+// webviews / PWA shells), supports Undo, and sends the status update through the
+// retry queue with the id properly URL-encoded.
+function rejectSubmission(id){
+  const body=`
+    <p style="margin-bottom:10px">Reason for rejection (optional) — saved in <b>Decision History</b>.</p>
+    <textarea id="reject-reason-input" rows="3" placeholder="e.g. duplicate submission, wrong doctor, test entry…"
+      style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text);resize:vertical"></textarea>`;
+  showDupeModal({
+    title:'Reject submission',
+    body,
+    buttons:[
+      {label:'✗ Reject', cls:'btn-d', action:()=>{
+        const reason=(document.getElementById('reject-reason-input')?.value||'').trim();
+        _rejectSubmissionCommit(id,reason);
+      }},
+      {label:'Cancel', cls:'', action:()=>{}}
+    ]
+  });
+}
+function _rejectSubmissionCommit(id,reason){
+  // v6: find the submission object so we can use canonical _subId for marking
+  const subObj=submissions.find(s=>String(s['Submission ID']||s.id||'')===String(id))
+            || submissions.find(s=>_subId(s)===String(id));
+  const sid=subObj?_subId(subObj):String(id);
+  const undoSnap={sid,id:String(id),sub:subObj?{...subObj}:{'Submission ID':id},
+    decisions:JSON.parse(JSON.stringify(subDecisions[id]||subDecisions[sid]||null)),
+    prevSuggestedNext:null,visitId:null,nmoIds:[],poIds:[]};
+  // v7: persist a rejection record with the reason. Mirrors approvedSubs so the
+  // Decision History tab can show approved + completed + rejected together, and
+  // so the queue stays clean across devices / browser data clears.
+  if(subObj){
+    rejectedSubs.push({...subObj, rejectedOn:tod(), rejectReason:(reason||'').trim()});
+  } else {
+    // Fallback: only the id is known (shouldn't happen but be safe)
+    rejectedSubs.push({'Submission ID':id, rejectedOn:tod(), rejectReason:(reason||'').trim()});
+  }
+  markSubProcessed(sid);
+  removeRestoredSub(sid);
+  // v7: clear any in-progress decisions for this submission
+  clearSubDecisionsFor(id);
+  if(subObj)clearSubDecisionsFor(sid);
+  queueStatusUpdate(id,{action:'reject',reason:reason||''},12000);
+  saveAll();
+  renderQueue();renderApproved();
+  toastUndo('Submission rejected.',()=>_undoDecision('reject',undoSnap));
 }
 
 // Mark Complete (no log) — removes from pending, saves MR profile only, no visit/drug logging
+// v7: now does the same Company-from-MR-Master hydration as the main approve flow.
+// v7.2: Undo support + status update via retry queue, tagged mode=complete so the
+// sheet can distinguish a courtesy close from a full Save Visit (needs the one-line
+// Apps Script addition; old backends safely treat it as a normal approve).
 function completeSubmission(id,s){
   if(typeof s==='string')try{s=JSON.parse(s);}catch{}
+  if(!s||typeof s!=='object'){toast('Submission data missing — refresh queue','e');return;}
+  // v7: enrich blank Company from MR Master if we recognise the MR
+  const mrName=toUpr(String(s['MR Name']||s.mr||'').trim());
+  if(!toUpr(String(s['Company']||s.co||'').trim()) && mrName){
+    const existingMR=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
+    if(existingMR && existingMR.co)s['Company']=String(existingMR.co).toUpperCase();
+  }
+  const sid=_subId(s);
+  const mrPre=mrs.find(m=>String(m.name||'').toUpperCase()===mrName);
+  const undoSnap={sid,id:String(id),sub:{...s},
+    decisions:JSON.parse(JSON.stringify(subDecisions[id]||subDecisions[sid]||null)),
+    prevSuggestedNext:mrPre?(mrPre.suggestedNext||null):null,
+    visitId:null,nmoIds:[],poIds:[]};
   autoSaveMRProfile(s);
   const nextDate=s['Next Visit']||s.next||'';
-  const mrName=toUpr(s['MR Name']||s.mr||'');
   autoFillNextAppt(mrName,nextDate);
   approvedSubs.push({...s,approvedOn:tod(),completedOnly:true});
-  submissions=submissions.filter(x=>(x['Submission ID']||x.id)!==id);
-  if(gsURL)fetch(gsURL+'?action=approve&id='+id+'&by=admin').catch(()=>{});
+  // v6: mark using canonical _subId; markSubProcessed re-filters submissions[] internally
+  markSubProcessed(sid||id);
+  removeRestoredSub(sid);
+  // v7: clear in-progress decisions for this submission
+  clearSubDecisionsFor(id);
+  clearSubDecisionsFor(sid);
+  queueStatusUpdate(id,{action:'approve',by:'admin',mode:'complete'},12000);
   saveAll();renderQueue();renderApproved();renderMRs();updDash();
-  toast('Marked Complete — MR profile saved (no visit log entry, no purchase notes). Use "💾 Save Visit" to fully log drugs.','i');
+  toastUndo('Marked Complete — MR profile saved (no visit log, no purchase notes).',()=>_undoDecision('complete',undoSnap));
 }
 
 // ── MR FLAGS (duplicate MR alerts) ───────────────────────────
@@ -3012,44 +4227,337 @@ function renderMRFlags(){
   const active=mrFlags.filter(f=>!f.resolved);
   el.innerHTML=active.length?active.map(f=>`
     <div style="background:var(--aml);border:1px solid #f5c170;border-radius:var(--r);padding:10px 14px;margin-bottom:8px;font-size:13px">
-      <div style="font-weight:600;margin-bottom:3px">⚠ ${f.type==='duplicate_mr'?'Duplicate MR Alert':f.type}</div>
-      <div style="color:var(--text2)">${f.msg}</div>
+      <div style="font-weight:600;margin-bottom:3px">⚠ ${f.type==='duplicate_mr'?'Duplicate MR Alert':f.type==='same_mobile'?'Same mobile number':esc(f.type)}</div>
+      <div style="color:var(--text2)">${esc(f.msg)}</div>
       <div style="margin-top:7px;display:flex;gap:7px">
         <button class="btn btn-xs" onclick="resolveMRFlag('${f.id}')">Mark Resolved</button>
         <button class="btn btn-xs btn-p" onclick="nav('mr',document.querySelectorAll('.ni')[2])">Go to MR Master</button>
       </div>
     </div>`).join(''):'<p style="color:var(--text3);font-size:13px">No flags</p>';
   // also update badge
+  const groupsByMob=findMobileDupes();
   const nb=document.getElementById('nb-mrflags');
-  if(nb){nb.textContent=active.length;nb.style.display=active.length?'inline-block':'none';}
+  const nTotal=active.length+groupsByMob.length;
+  if(nb){nb.textContent=nTotal;nb.style.display=nTotal?'inline-block':'none';}
+  renderMobileDupes(groupsByMob);
 }
-function resolveMRFlag(id){const f=mrFlags.find(x=>x.id===id);if(f)f.resolved=true;renderMRFlags();}
 
+// =========== v7.4: MERGE MRs SAVED TWICE (same mobile) ===========
+function findMobileDupes(){
+  const byMob={};
+  mrs.forEach(m=>{const k=normMob(m.mob);if(k.length===10)(byMob[k]=byMob[k]||[]).push(m);});
+  return Object.entries(byMob).filter(([,arr])=>arr.length>1).map(([mob,arr])=>({mob,list:arr}));
+}
+function _mrUseCount(name){
+  const n=toUpr(name);
+  return visits.filter(v=>toUpr(v.mr)===n).length+drugs.filter(d=>toUpr(d.mr)===n).length;
+}
+function renderMobileDupes(groupsByMob){
+  const el=document.getElementById('mr-mobdupes');if(!el)return;
+  if(!groupsByMob.length){el.innerHTML='';return;}
+  el.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--text2);margin:6px 0">Same mobile number (${groupsByMob.length}) — probably the same MR saved twice</div>`+
+  groupsByMob.map((g,gi)=>{
+    const sorted=g.list.slice().sort((a,b)=>_mrUseCount(b.name)-_mrUseCount(a.name));
+    return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;margin-bottom:7px;font-size:12px">
+      <div style="margin-bottom:5px">📱 <b>${esc(g.mob)}</b> — pick the name to keep:</div>
+      ${sorted.map((m,i)=>`<label style="display:flex;gap:6px;align-items:center;margin:3px 0;cursor:pointer"><input type="radio" name="mk-${gi}" value="${m.id}" ${i===0?'checked':''}> <b>${esc(m.name)}</b> <span style="color:var(--text3)">${esc(m.co||'—')} · ${_mrUseCount(m.name)} visit/drug record(s)</span></label>`).join('')}
+      <button class="btn btn-xs btn-p" style="margin-top:5px" onclick="mergeMRGroup('${g.mob}',${gi})">Merge into the ticked name</button>
+    </div>`;}).join('');
+}
+function mergeMRGroup(mob,gi){
+  const g=findMobileDupes().find(x=>x.mob===mob);if(!g){toast('Already merged','i');renderMRFlags();return;}
+  const picked=document.querySelector(`input[name="mk-${gi}"]:checked`);
+  const keep=g.list.find(m=>String(m.id)===(picked?picked.value:''))||g.list[0];
+  const others=g.list.filter(m=>m!==keep);
+  const names=others.map(m=>toUpr(m.name));
+  const cnt={visits:visits.filter(v=>names.includes(toUpr(v.mr))).length,drugs:drugs.filter(d=>names.includes(toUpr(d.mr))).length,
+    rem:mrReminders.filter(r=>names.includes(toUpr(r.mr))).length,nmo:nmos.filter(n=>names.includes(toUpr(n.mr))).length};
+  showDupeModal({
+    title:'Merge MRs?',
+    body:`<p style="line-height:1.6">Keep <b>${esc(keep.name)}</b> and remove ${others.map(m=>'<b>'+esc(m.name)+'</b>').join(', ')}.</p>
+      <p style="line-height:1.6;margin-top:6px">${cnt.visits} visit(s), ${cnt.drugs} drug(s), ${cnt.rem} reminder(s) and ${cnt.nmo} offer(s) move to ${esc(keep.name)}. Blank details on ${esc(keep.name)} (company, email, territory, division) are filled from the other record.</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:6px">Changed your mind? Backup page → Previous snapshot → Restore puts it back. If cloud sync is on, the change goes to your Google Sheet.</p>`,
+    buttons:[
+      {label:'Merge',cls:'btn-p',action:()=>{
+        others.forEach(o=>{
+          const on=toUpr(o.name);
+          const fix=x=>{if(x&&toUpr(x.mr)===on)x.mr=keep.name;};
+          visits.forEach(fix);drugs.forEach(fix);mrReminders.forEach(fix);nmos.forEach(fix);
+          ['co','div','email','terr'].forEach(k=>{if(!keep[k]&&o[k])keep[k]=o[k];});
+          const kn=dk(keep.suggestedNext),onx=dk(o.suggestedNext);
+          if(onx&&(!kn||onx>kn))keep.suggestedNext=o.suggestedNext;
+        });
+        const ids=new Set(others.map(o=>o.id));
+        mrs=mrs.filter(m=>!ids.has(m.id));
+        mrFlags.forEach(f=>{if(f.type==='same_mobile'&&normMob((f.msg.match(/\(([^)]*)\)/)||[])[1])===mob)f.resolved=true;});
+        saveAll();renderMRs();popMRSelects();renderDrugs();renderVisits();updDash();
+        toast('Merged into '+keep.name);
+      }},
+      {label:'Cancel',cls:''}
+    ]
+  });
+}
+
+// =========== v7.4: TIDY OLD DATES (only when you press the button) ===========
+function _dateSlots(){
+  const out=[];
+  const add=(o,k)=>{if(o&&o[k]!=null&&o[k]!=='')out.push([o,k]);};
+  visits.forEach(v=>{add(v,'date');add(v,'next');(v.drugs||[]).forEach(d=>add(d,'pdate'));});
+  mrs.forEach(m=>add(m,'suggestedNext'));
+  mrReminders.forEach(r=>add(r,'date'));
+  nmos.forEach(n=>add(n,'date'));
+  pos.forEach(p=>add(p,'createdOn'));
+  stock.forEach(s=>add(s,'since'));
+  drugs.forEach(d=>add(d,'addedOn'));
+  [...approvedSubs,...rejectedSubs].forEach(s=>{['Visit Date','Next Visit','date','next'].forEach(k=>add(s,k));});
+  return out.filter(([o,k])=>{const d=dk(o[k]);return d&&d!==String(o[k]);});
+}
+function renderTidyInfo(){
+  const el=document.getElementById('tidy-info');if(!el)return;
+  const n=_dateSlots().length;
+  el.innerHTML=n?`<span style="color:var(--amber)"><b>${n}</b> date(s) are in the old long format.</span>`:'<span style="color:var(--accent)">✓ All dates are already in one format.</span>';
+}
+function tidyDates(){
+  const slots=_dateSlots();
+  if(!slots.length){toast('All dates are already in one format');renderTidyInfo();return;}
+  const ex=slots.slice(0,3).map(([o,k])=>`${esc(String(o[k]).slice(0,34))} → <b>${dk(o[k])}</b>`).join('<br>');
+  showDupeModal({
+    title:'Tidy up '+slots.length+' date(s)?',
+    body:`<p style="line-height:1.6">Examples:<br>${ex}</p><p style="font-size:12px;color:var(--text3);margin-top:6px">Only the way the date is written changes, never the day. If cloud sync is on, the tidied dates go to your Google Sheet.</p>`,
+    buttons:[
+      {label:'Tidy '+slots.length+' date(s)',cls:'btn-p',action:()=>{
+        slots.forEach(([o,k])=>{o[k]=dk(o[k]);});
+        saveAll();refreshAllViews();renderTidyInfo();
+        toast(slots.length+' date(s) tidied');
+      }},
+      {label:'Cancel',cls:''}
+    ]
+  });
+}
+
+// =========== v7.4: DASHBOARD — submissions waiting ===========
+const LS_QUEUE_SNAP='pc_queue_snap';
+function _saveQueueSnap(){
+  try{
+    const days=submissions.map(s=>dk(s['Timestamp']||s.submitted||'')).filter(Boolean).sort();
+    const over7=days.filter(d=>-daysFromToday(d)>=7).length;
+    localStorage.setItem(LS_QUEUE_SNAP,JSON.stringify({at:Date.now(),n:submissions.length,over7,oldest:days[0]||''}));
+  }catch{}
+}
+function openQueue(){
+  nav('mrportal',document.querySelector('.ni[onclick*="mrportal"]'));
+  const t=[...document.querySelectorAll('#page-mrportal .itab')].find(x=>(x.getAttribute('onclick')||'').includes('mp-queue'));
+  if(t)itab('mp-queue',t);
+}
+function renderQueueSummary(){
+  const el=document.getElementById('d-subs');if(!el)return;
+  let snap=null;try{snap=JSON.parse(localStorage.getItem(LS_QUEUE_SNAP)||'null');}catch{}
+  if(!snap){el.innerHTML='<p style="color:var(--text3);font-size:13px">Open MR Portal once to check the queue.</p>';return;}
+  const nb=document.getElementById('nb-sub');
+  if(nb&&!submissions.length){nb.textContent=snap.n;nb.style.display=snap.n?'inline-block':'none';}
+  const when=new Date(snap.at).toLocaleString();
+  if(!snap.n){el.innerHTML=`<p style="color:var(--accent);font-size:13px">✓ Nothing waiting. <span style="color:var(--text3);font-size:11px">(checked ${when})</span></p>`;return;}
+  el.innerHTML=`<div class="ri ${snap.over7?'due':'soon'}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div><b>${snap.n}</b> MR submission(s) waiting${snap.over7?` · <b style="color:var(--red)">${snap.over7}</b> for over a week`:''}${snap.oldest?` · oldest from ${fmtDate(snap.oldest)}`:''}
+    <div style="font-size:11px;color:var(--text3)">Checked ${when}</div></div>
+    <button class="btn btn-sm btn-p" onclick="openQueue()">Open queue</button></div>`;
+}
+
+// =========== v7.4: MR BOOKINGS PAGE ===========
+const LS_BOOKURL='pc_booking_url';
+const DEFAULT_BOOKURL='https://drabhishektapuriah-glitch.github.io/gps/mrbook/admin.html';
+function getBookingURL(){return (localStorage.getItem(LS_BOOKURL)||DEFAULT_BOOKURL).trim();}
+function saveBookingURL(){
+  const v=(document.getElementById('bk-url').value||'').trim();
+  try{localStorage.setItem(LS_BOOKURL,v);}catch{}
+  const a=document.getElementById('bk-open');if(a)a.href=/^https:\/\//.test(v)?v:'#';
+}
+function loadBookingFrame(force){
+  const inp=document.getElementById('bk-url');
+  if(inp&&!inp.value)inp.value=getBookingURL();
+  const url=(inp?inp.value:getBookingURL()).trim();
+  const a=document.getElementById('bk-open');if(a)a.href=/^https:\/\//.test(url)?url:'#';
+  const fr=document.getElementById('bk-frame'),em=document.getElementById('bk-empty');
+  if(!/^https:\/\//.test(url)){if(em){em.style.display='block';em.textContent='Enter the booking page address (it starts with https://).';}if(fr)fr.style.display='none';return;}
+  if(fr&&(force||!fr.src)){fr.src=url;fr.style.display='block';if(em)em.style.display='none';}
+}
+function resolveMRFlag(id){const f=mrFlags.find(x=>x.id===id);if(f)f.resolved=true;renderMRFlags();saveAll();}
+
+// v7: Decision History — combines approvedSubs (Save Visit + Mark Complete) with
+// rejectedSubs into one filterable, searchable view. Replaces the old
+// approved-only renderer. Function name kept for backwards compat with callers.
 function renderApproved(){
-  document.getElementById('approved-tb').innerHTML=approvedSubs.map(s=>{
+  const tb=document.getElementById('approved-tb');
+  if(!tb)return;
+  const filterEl=document.getElementById('dh-filter');
+  const searchEl=document.getElementById('dh-search');
+  const filter=(filterEl?filterEl.value:'').trim().toLowerCase();
+  const q=(searchEl?searchEl.value:'').trim().toLowerCase();
+
+  // Tag and merge the two lists
+  const approvedRows=approvedSubs.map(s=>({
+    ...s,
+    _kind: s.completedOnly===true ? 'completed' : 'approved',
+    _decidedOn: s.approvedOn||''
+  }));
+  const rejectedRows=rejectedSubs.map(s=>({
+    ...s,
+    _kind: 'rejected',
+    _decidedOn: s.rejectedOn||''
+  }));
+  let rows=[...approvedRows, ...rejectedRows];
+  if(filter)rows=rows.filter(r=>r._kind===filter);
+  if(q){
+    rows=rows.filter(r=>{
+      const mr=String(r['MR Name']||r.mr||'').toLowerCase();
+      const co=String(r['Company']||r.co||'').toLowerCase();
+      return mr.includes(q)||co.includes(q);
+    });
+  }
+  // Newest first
+  rows.sort((a,b)=>String(b._decidedOn||'').localeCompare(String(a._decidedOn||'')));
+
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--text3);font-size:13px;padding:14px">${filter||q?'No matching decisions':'No decisions recorded yet'}</td></tr>`;
+    return;
+  }
+  _dhStore={}; // v7.2: row store for Restore-to-queue (avoids JSON-in-onclick escaping)
+  tb.innerHTML=rows.map((s,ri)=>{
     const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
-    const isComplete=s.completedOnly===true;
-    const hasNext=!!(s['Next Visit']||s.next);
     const visitDate=s['Visit Date']||s.date||'';
+    const sid=_subId(s);
+    // v7.2: show when the sheet hasn't confirmed this decision yet (update queued/retrying)
+    const sheetChip=(isStatusPending(sid)||isStatusPending(String(s['Submission ID']||s.id||'')))
+      ? ' <span class="badge ba" style="font-size:9px" title="The status update to your Google Sheet hasn\'t been confirmed yet. It retries automatically every minute — no action needed.">⏳ SHEET</span>':'';
+    const decBadge=(s._kind==='approved'
+      ? '<span class="badge bg" style="font-size:10px">SAVED VISIT</span>'
+      : s._kind==='completed'
+        ? '<span class="badge bb" style="font-size:10px">COMPLETED (NO LOG)</span>'
+        : '<span class="badge br" style="font-size:10px">REJECTED</span>')+sheetChip;
+    const reasonNotes=s._kind==='rejected'
+      ? (s.rejectReason ? `<span style="font-style:italic">${s.rejectReason}</span>` : '<span style="color:var(--text3)">—</span>')
+      : (s['Next Visit']||s.next ? `<span class="badge bb" style="font-size:10px">APPT BOOKED ${fmtDate(s['Next Visit']||s.next)}</span>` : '<span style="color:var(--text3)">—</span>');
+    const rKey='dh_'+ri; _dhStore[rKey]=s;
     return`<tr>
       <td style="white-space:nowrap">${visitDate?fmtDate(visitDate):'—'}</td>
       <td><b>${toUpr(s['MR Name']||s.mr)||'—'}</b></td>
       <td>${toUpr(s['Company']||s.co)||'—'}</td>
-      <td style="font-size:12px">${drugs_data.length?drugs_data.map(d=>`${toUpr(d.brand)} <span class="badge ${d.dec==='yes'?'bg':d.dec==='no'?'br':'ba'}">${(d.dec||'discussed').toUpperCase()}</span>`).join(', '):'<span style="color:var(--text3)">No drugs</span>'}</td>
-      <td style="font-size:11px">${isComplete?'':'<span class="badge bg" style="font-size:10px">DATA RECORDED</span>'}${hasNext?' <span class="badge bb" style="font-size:10px">APPT BOOKED</span>':''}</td>
-      <td style="font-size:11px;color:var(--text3)">${s.approvedOn?fmtDate(s.approvedOn):'—'}</td>
+      <td>${decBadge}</td>
+      <td style="font-size:12px;max-width:260px">${drugs_data.length?drugs_data.map(d=>`${toUpr(d.brand)} <span class="badge ${d.dec==='yes'?'bg':d.dec==='no'?'br':'ba'}">${(d.dec||'discussed').toUpperCase()}</span>`).join(', '):'<span style="color:var(--text3)">No drugs</span>'}</td>
+      <td style="font-size:12px">${reasonNotes}</td>
+      <td style="font-size:11px;color:var(--text3);white-space:nowrap">${s._decidedOn?fmtDate(s._decidedOn):'—'}</td>
+      <td><button class="btn btn-xs" title="Put this submission back in the Approval Queue to re-decide. For SAVED VISIT entries, the visit/drugs already logged stay in your records — review MR Visits if you re-save to avoid duplicates." onclick="restoreDecision('${rKey}')">↩ Restore</button></td>
     </tr>`;
   }).join('');
 }
 
-function pendingExp(){return submissions.filter(s=>s['Status']==='pending'||s.status==='pending').map(s=>({MR:s['MR Name']||s.mr,Company:s['Company']||s.co,Division:s['Division']||s.div,'Visit Date':s['Visit Date']||s.date,'Submitted':s['Timestamp']||s.submitted,Drugs:s['Drugs JSON']||s.drugs,'General Notes':s['General Notes']||s.notes}));}
-function approvedExp(){return approvedSubs.map(s=>({MR:s['MR Name']||s.mr,Company:s['Company']||s.co,'Visit Date':s['Visit Date']||s.date,'Approved On':s.approvedOn,Drugs:s['Drugs JSON']||s.drugs}));}
+// v7.2: row store for Decision History restore buttons
+let _dhStore={};
+
+// v7.2: put a decided submission back into the Approval Queue.
+// Removes the history entry, un-suppresses the id, and pins the item locally so a
+// re-fetch can't hide it even though the sheet still says approved/rejected.
+// NOTE: does NOT delete any visit/drug/PO records a previous Save Visit created —
+// data is never silently removed. (Use Undo within 10s for a clean rollback.)
+function restoreDecision(rKey){
+  const s=_dhStore[rKey];
+  if(!s){toast('Row data missing — refresh the tab','e');return;}
+  const sid=_subId(s);
+  const kind=s._kind;
+  showDupeModal({
+    title:'Restore to Approval Queue?',
+    body:`<p style="line-height:1.6"><b>${toUpr(s['MR Name']||s.mr)||'—'}</b> (${toUpr(s['Company']||s.co)||'—'}) will go back to the pending queue for a fresh decision.${kind==='approved'?'<br><br>⚠ The visit and drugs already logged by the earlier <b>Save Visit</b> stay in your records. If you Save Visit again, check MR Visits for a duplicate entry.':''}</p>`,
+    buttons:[
+      {label:'↩ Restore to queue', cls:'btn-p', action:()=>{
+        if(kind==='rejected'){
+          const i=rejectedSubs.findIndex(x=>_subId(x)===sid);
+          if(i>=0)rejectedSubs.splice(i,1);
+        } else {
+          const i=approvedSubs.findIndex(x=>_subId(x)===sid);
+          if(i>=0)approvedSubs.splice(i,1);
+        }
+        _processedSubIds.delete(sid);
+        _processedSubIds.delete(String(s['Submission ID']||s.id||''));
+        saveProcessedSubIds();
+        cancelStatusUpdate(sid);
+        cancelStatusUpdate(String(s['Submission ID']||s.id||''));
+        addRestoredSub(s);
+        if(!submissions.some(x=>_subId(x)===sid)){
+          const clean={...s};delete clean._kind;delete clean._decidedOn;
+          delete clean.approvedOn;delete clean.completedOnly;delete clean.rejectedOn;delete clean.rejectReason;
+          submissions.unshift(normalizeSubmission(clean));
+        }
+        saveAll();
+        renderQueue();renderApproved();
+        toast('Restored to Approval Queue','i');
+      }},
+      {label:'Cancel', cls:'', action:()=>{}}
+    ]
+  });
+}
+
+// v7.2: archive Decision History entries older than 12 months. A JSON backup file
+// downloads FIRST; entries are only removed after you confirm. Nothing else is touched.
+function archiveOldDecisions(){
+  const cutoff=new Date();cutoff.setFullYear(cutoff.getFullYear()-1);
+  const cutISO=_loc(cutoff);
+  const oldA=approvedSubs.filter(s=>(s.approvedOn||'')&&s.approvedOn<cutISO);
+  const oldR=rejectedSubs.filter(s=>(s.rejectedOn||'')&&s.rejectedOn<cutISO);
+  const total=oldA.length+oldR.length;
+  if(!total){toast('No Decision History entries older than 12 months');return;}
+  // backup first — always
+  const blob=new Blob([JSON.stringify({archivedOn:tod(),approvedSubs:oldA,rejectedSubs:oldR},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='pharmacom_decision_archive_'+tod()+'.json';
+  a.click();
+  showDupeModal({
+    title:'Archive old decisions?',
+    body:`<p style="line-height:1.6">A backup file <b>${a.download}</b> with ${total} entr${total>1?'ies':'y'} (older than ${fmtDate(cutISO)}) has just downloaded. Remove these from Decision History now? Visits, drugs, masters and purchase notes are NOT affected.</p>`,
+    buttons:[
+      {label:'Yes, remove '+total+' archived entries', cls:'btn-d', action:()=>{
+        approvedSubs=approvedSubs.filter(s=>!((s.approvedOn||'')&&s.approvedOn<cutISO));
+        rejectedSubs=rejectedSubs.filter(s=>!((s.rejectedOn||'')&&s.rejectedOn<cutISO));
+        saveAll();renderApproved();
+        toast(total+' entries archived & removed (backup downloaded)');
+      }},
+      {label:'Keep everything', cls:'', action:()=>toast('Nothing removed — backup file kept','i')}
+    ]
+  });
+}
+
+function pendingExp(){return submissions.map(s=>({MR:s['MR Name']||s.mr,Company:s['Company']||s.co,Division:s['Division']||s.div,'Visit Date':s['Visit Date']||s.date,'Submitted':s['Timestamp']||s.submitted,Drugs:s['Drugs JSON']||s.drugs,'General Notes':s['General Notes']||s.notes}));}
+// v7 alias kept for any external callers; new code should use decisionsExp.
+function approvedExp(){return decisionsExp().filter(r=>r.Decision!=='REJECTED');}
+function decisionsExp(){
+  const approvedRows=approvedSubs.map(s=>({
+    Decision: s.completedOnly===true?'COMPLETED (NO LOG)':'SAVED VISIT',
+    MR: s['MR Name']||s.mr||'',
+    Company: s['Company']||s.co||'',
+    'Visit Date': s['Visit Date']||s.date||'',
+    'Next Visit': s['Next Visit']||s.next||'',
+    'Decided On': s.approvedOn||'',
+    'Reason / Notes': '',
+    Drugs: s['Drugs JSON']||s.drugs||''
+  }));
+  const rejectedRows=rejectedSubs.map(s=>({
+    Decision: 'REJECTED',
+    MR: s['MR Name']||s.mr||'',
+    Company: s['Company']||s.co||'',
+    'Visit Date': s['Visit Date']||s.date||'',
+    'Next Visit': s['Next Visit']||s.next||'',
+    'Decided On': s.rejectedOn||'',
+    'Reason / Notes': s.rejectReason||'',
+    Drugs: s['Drugs JSON']||s.drugs||''
+  }));
+  return [...approvedRows, ...rejectedRows].sort((a,b)=>String(b['Decided On']||'').localeCompare(String(a['Decided On']||'')));
+}
 
 
 function pharmNotesExp(){
   return drugs.map(d=>{
     const stk=stock.find(s=>s.brand===d.brand);
-    const poPend=pos.filter(p=>p.brand===d.brand&&p.status==='pending').map(p=>p.note).join('; ');
+    const poPend=pos.filter(p=>sameBrand(p.brand,d.brand)&&p.status==='pending').map(p=>p.note).join('; ');
     const sl=sales.filter(s=>s.brand===d.brand);
     const avgRev=sl.length?Math.round(sl.reduce((a,s)=>a+s.revenue,0)/sl.length):0;
     return{Brand:d.brand,Generic:d.gen,Group:d.grp,Company:d.co,MR:d.mr,'MRP ₹':d.mrp,'Landed ₹':d.landed,'Benefit%':d.ben,Scheme:schLabel(d),'In Stock':d.inStock?'Yes':'No','Since':stk?.since||'','Stock Qty':stk?.qty||0,'Pending Purchase Note':poPend,'Avg Monthly Rev ₹':avgRev,Notes:d.notes};
