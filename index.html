@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PharmaCom — Pharmacy Purchase Manager v7.4</title>
+<title>PharmaCom — Pharmacy Purchase Manager v7.5</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -181,6 +181,12 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   .tc{left:10px;right:10px;bottom:60px;}
   .toast{max-width:none;}
 }
+.rk{position:relative;display:inline-block;cursor:help;border-bottom:1px dotted var(--accent);outline:none;}
+.rk-ic{font-size:10px;color:var(--accent);margin-left:4px;}
+.rk-pop{display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:300;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);box-shadow:0 6px 24px rgba(0,0,0,.15);padding:8px 10px;min-width:340px;max-width:92vw;max-height:340px;overflow:auto;font-weight:400;text-transform:none;letter-spacing:0;cursor:default;}
+.rk:hover .rk-pop,.rk:focus .rk-pop,.rk.open .rk-pop{display:block;}
+.rk-pop table th,.rk-pop table td{padding:3px 5px;}
+@media (max-width:820px){.rk-pop{position:fixed;left:4vw;right:4vw;top:20vh;min-width:0;}}
 .age-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;font-size:10px;font-weight:600;background:var(--rl);color:var(--red);vertical-align:middle;}
 </style>
 </head>
@@ -191,7 +197,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   <div class="sb-logo">
     <div class="licon"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></div>
     <div class="lname">PharmaCom</div>
-    <div class="lsub">Purchase Manager v7.4</div>
+    <div class="lsub">Purchase Manager v7.5</div>
   </div>
   <div class="sb-sec">Overview</div>
   <div class="ni active" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span><span class="nbadge" id="nb-rem" style="display:none">0</span></div>
@@ -205,8 +211,9 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   <div class="ni" onclick="nav('stock',this)"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/></svg><span>Drug Stock</span></div>
   <div class="ni" onclick="nav('sales',this)"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>Sales Data</span></div>
   <div class="ni" onclick="nav('po',this)"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span>Purchase Notes</span></div>
-  <div class="ni" onclick="nav('pharmacist',this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Pharmacist Notes</span></div>
+  <div class="ni" onclick="nav('pharmacist',this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Pharmacist Notes</span><span class="nbadge" id="nb-pharm" style="display:none">0</span></div>
   <div class="ni" onclick="nav('report',this)"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Best Price Report</span></div>
+  <div class="ni" onclick="nav('monthly',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h3M8 18h6"/></svg><span>Monthly Price Check</span></div>
   <div class="ni" onclick="nav('mrportal',this)"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/><circle cx="18" cy="18" r="4" fill="none" stroke="currentColor"/><path d="M18 16v2l1 1"/></svg><span>MR Portal & Approvals</span><span class="nbadge" id="nb-sub" style="display:none">0</span></div>
   <div class="ni" onclick="nav('bookings',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h2v2H8z"/></svg><span>MR Bookings</span></div>
   <div class="sb-sec">Data</div>
@@ -377,9 +384,9 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
           <button class="btn btn-sm" onclick="exportX(drugsExp(),'drug_master.xlsx')">Export XLSX</button>
         </div>
       </div>
-      <div id="drug-warn"></div>
+      <div id="dm-st-tabs" style="margin-bottom:4px"></div><div id="drug-warn"></div>
       <div class="tw"><table>
-        <thead><tr><th>#</th><th>Brand</th><th>Generic</th><th>Group</th><th>Company / MR</th><th>MRP</th><th>Landed ₹</th><th>Benefit%</th><th>Scheme</th><th>Last Visit</th><th>Stock</th><th>Actions</th></tr></thead>
+        <thead><tr><th>#</th><th>Brand</th><th>Generic</th><th>Group</th><th>Company / MR</th><th>MRP</th><th>Landed ₹</th><th>Benefit%</th><th>Scheme</th><th>Last Visit</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="drug-tb"></tbody>
       </table></div>
     </div>
@@ -499,8 +506,14 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="fa" style="margin-top:10px"><button class="btn btn-p" onclick="markStock()">Update Stock</button></div>
     </div>
     <div class="card">
+      <div class="ct">Import stock list (Excel or CSV)</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Pick your pharmacy's current stock file. You check the matches first, and nothing changes until you press Apply. Drugs with no status become Active.</div>
+      <input type="file" id="stk-file" accept=".xlsx,.xls,.csv" onchange="stockFile(event)">
+      <div id="stk-map"></div><div id="stk-prev"></div>
+    </div>
+    <div class="card">
       <div class="ch"><div class="ct" style="margin:0">Hospital Drug Inventory</div><button class="btn btn-sm" onclick="exportX(stockExp(),'drug_stock.xlsx')">Export XLSX</button></div>
-      <div class="tw"><table><thead><tr><th>Brand</th><th>Group</th><th>Company</th><th>Available Since</th><th>Stock Qty</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stock-tb"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>Brand</th><th>Group</th><th>Company</th><th>Available Since</th><th>Stock Qty</th><th>Purchase rate</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stock-tb"></tbody></table></div>
     </div>
   </div>
 </div>
@@ -587,7 +600,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       </div>
       <div class="fgroup" style="margin-top:10px"><label>Pharmacist Instructions</label><textarea id="po-note" rows="2" placeholder="Preferred distributor, scheme to ask for..."></textarea></div>
       <div class="fg c2" style="margin-top:10px">
-        <div class="fgroup"><label>Status</label><select id="po-status"><option value="pending">Pending</option><option value="ordered">Ordered</option><option value="received">Received</option></select></div>
+        <div class="fgroup"><label>Status</label><select id="po-status"><option value="pending">Pending</option><option value="ordered">Ordered</option><option value="received">Received</option><option value="done">Done</option></select></div>
         <div class="fgroup"><label>From MR Visit</label><select id="po-visit"><option value="">Direct Order</option></select></div>
       </div>
       <div class="fa" style="margin-top:10px"><button class="btn btn-p" onclick="addPO()">Create Note</button></div>
@@ -596,7 +609,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
       <div class="ch"><div class="ct" style="margin:0">Purchase Notes</div>
         <div style="display:flex;gap:7px">
           <select id="po-fstt" onchange="renderPOs()" style="padding:6px 9px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text)">
-            <option value="">All Status</option><option value="pending">Pending</option><option value="ordered">Ordered</option><option value="received">Received</option>
+            <option value="">All Status</option><option value="pending">Pending</option><option value="ordered">Ordered</option><option value="received">Received</option><option value="done">Done</option>
           </select>
           <button class="btn btn-sm" onclick="exportX(posExp(),'purchase_notes.xlsx')">Export XLSX</button>
         </div>
@@ -610,9 +623,11 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
 <div id="page-pharmacist" class="page">
   <div class="ph"><h1>Pharmacist Notes</h1><div class="sub">Drug-wise notes with MR info — for pharmacist reference</div></div>
   <div class="pb">
+    <div id="pharm-alerts"></div>
     <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
       <input class="si" style="flex:1;min-width:200px" id="pn-search" placeholder="Search drug, company, MR..." oninput="renderPharmNotes()">
       <select id="pn-grp" onchange="renderPharmNotes()" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text)"><option value="">All Groups</option></select>
+      <select id="pn-status" onchange="renderPharmNotes()" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text)"><option value="">Any status</option><option value="active">Active</option><option value="planned">Planned</option><option value="discussion">In discussion</option><option value="discontinued">Discontinued</option><option value="none">Not set</option></select>
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="pn-stock" onchange="renderPharmNotes()"> In-Stock Only</label>
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="pn-action" onchange="renderPharmNotes()"> Pending Action Only</label>
       <button class="btn btn-sm" onclick="exportX(pharmNotesExp(),'pharmacist_notes.xlsx')">Export XLSX</button>
@@ -636,6 +651,18 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         </div>
       </div>
       <div id="rep-out"><p style="color:var(--text3);font-size:13px;padding:16px 0">Click Generate Report to view.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- v7.5 MONTHLY PRICE CHECK -->
+<div id="page-monthly" class="page">
+  <div class="ph"><h1>Monthly Price Check</h1><div class="sub">Same composition from other companies within 20% of your price, and which companies hold many of your drugs</div></div>
+  <div class="pb">
+    <div class="card">
+      <div class="ch"><div class="ct" style="margin:0">This month</div>
+        <div style="display:flex;gap:7px"><button class="btn btn-p btn-sm" onclick="genMonthly()">Generate</button><button class="btn btn-sm" onclick="exportX(monthlyExp(),'monthly_price_check.xlsx')">Export XLSX</button></div></div>
+      <div id="mon-out"><p style="color:var(--text3);font-size:13px;padding:16px 0">Press Generate.</p></div>
     </div>
   </div>
 </div>
@@ -961,6 +988,489 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
 // =========== STATE ===========
 var mrFlags = (typeof mrFlags !== 'undefined' && Array.isArray(mrFlags)) ? mrFlags : [];
 let drugs=[], mrs=[], pharmas=[], visits=[], stock=[], sales=[], pos=[], nmos=[], mrReminders=[];
+// =====================================================================
+// v7.5: drug status, pharmacist alerts, queue fixes, company view,
+//       stock import and the monthly price check
+// =====================================================================
+var ST_LABEL={active:'Active',planned:'Planned',discussion:'In discussion',discontinued:'Discontinued','':'Not set'};
+var ST_BADGE={active:'bg',planned:'bb',discussion:'ba',discontinued:'br','':'bgr'};
+var ST_ORDER=['active','planned','discussion','discontinued'];
+function normStatus(s){
+  s=String(s==null?'':s).trim().toLowerCase();
+  if(s==='in discussion'||s==='discuss'||s==='in-discussion')return'discussion';
+  if(s==='stopped'||s==='stop')return'discontinued';
+  return Object.prototype.hasOwnProperty.call(ST_LABEL,s)?s:'';
+}
+function stBadge(s){s=normStatus(s);return`<span class="badge ${ST_BADGE[s]}">${ST_LABEL[s]}</span>`;}
+function stOptions(cur,keepLabel){
+  cur=normStatus(cur);
+  return(keepLabel?`<option value="">${keepLabel}</option>`:`<option value="" ${cur===''?'selected':''}>Not set</option>`)+
+    ST_ORDER.map(s=>`<option value="${s}" ${cur===s?'selected':''}>${ST_LABEL[s]}</option>`).join('');
+}
+// Queue / visit decision -> suggested Drug Master status
+function decToStatus(dec,cur){
+  cur=normStatus(cur);
+  if(dec==='yes')return cur==='active'?'active':'planned';
+  if(dec==='maybe'||dec==='promised')return(cur==='active'||cur==='planned')?cur:'discussion';
+  if(dec==='no')return'discontinued';
+  return cur;
+}
+// "Corona Remedies pvt ltd" and "CORONA REMEDIES PRIVATE LIMITED" give the same key
+// (same word list as the MR booking page, so both pages agree on who is the same company)
+var CO_STOP=['pvt','private','ltd','limited','llp','pharma','pharmaceutical','pharmaceuticals','healthcare','health','care','helthcare','lifesciences','lifescience','life','science','sciences','india','remedies','the','and','co','inc','labs','laboratories','biotech','bioscience','biosciences'];
+function coKey(c){return String(c||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&CO_STOP.indexOf(x)<0).join(' ');}
+function sameCo(a,b){const x=coKey(a);return!!x&&x===coKey(b);}
+function findMasterDrug(brand){return drugs.find(x=>sameBrand(x.brand,brand))||null;}
+// in use = what the pharmacy buys now
+function inUse(d){const s=normStatus(d.status);return s==='active'||s==='planned'||(!!d.inStock&&s!=='discontinued');}
+function _schTxt(d){const s=schLabel(d);return s==='—'?'no scheme':s;}
+function pharmacistMsg(d0,old,st,via){
+  // via = the MR's offer from this visit, so the note quotes the scheme just agreed
+  const d=(via&&via.landed>0)?Object.assign({},d0,{sch:via.sch||'none',sv:via.sv,sf:via.sf||1,act:via.act||'',landed:via.landed,mrp:via.mrp||d0.mrp}):d0;
+  const co=d.co?` (${d.co})`:'';
+  const price=`MRP ₹${d.mrp||0}, landed ₹${d.landed||0}`;
+  if(st==='planned')return`BUY ${d.brand}${co} at ${_schTxt(d)}. ${price}.`;
+  if(st==='active')return old==='planned'?`${d.brand}${co} is now a regular item. Keep it in stock at ${_schTxt(d)}. ${price}.`:`KEEP IN STOCK: ${d.brand}${co} at ${_schTxt(d)}. ${price}.`;
+  if(st==='discussion')return(old==='active'||old==='planned')?`HOLD: don't order more ${d.brand}${co} until the doctor decides.`:'';
+  if(st==='discontinued'){
+    if(!old)return'';
+    const alt=drugs.filter(x=>x!==d0&&x.grp&&x.grp===d.grp&&(normStatus(x.status)==='active'||normStatus(x.status)==='planned')).sort((a,b)=>(a.landed||0)-(b.landed||0))[0];
+    return`STOP buying ${d.brand}${co}. Use up the current stock.`+(alt?` Use ${alt.brand}${alt.co?' ('+alt.co+')':''} instead, at ${_schTxt(alt)}.`:'');
+  }
+  return'';
+}
+// Changes a drug's status. When the pharmacist needs to act, a purchase note is added
+// (kind:'status'), and older open status notes for the same drug are marked done.
+// track (optional) collects what changed so Undo can put it back.
+function setDrugStatus(d,st,src,track,via){
+  if(!d)return'';
+  st=normStatus(st);const old=normStatus(d.status);
+  if(old===st)return'';
+  if(track)track.prev.push({id:d.id,status:d.status||'',statusOn:d.statusOn||'',statusBy:d.statusBy||''});
+  d.status=st;d.statusOn=tod();d.statusBy=src||'';
+  const msg=pharmacistMsg(d,old,st,via);
+  if(msg){
+    pos.forEach(p=>{if(p.kind==='status'&&p.status==='pending'&&sameBrand(p.brand,d.brand)){p.status='done';if(track)track.done.push(p.id);}});
+    const pid=Date.now()*1000+((++_posSeq)%1000);
+    pos.push({id:pid,at:Date.now(),brand:d.brand,co:d.co||'',qty:0,pri:(st==='discontinued'||st==='discussion')?'Urgent':'Normal',note:msg,status:'pending',createdOn:tod(),kind:'status',newStatus:st});
+    if(track)track.poIds.push(pid);
+  }
+  return msg;
+}
+function undoStatusTrack(t){
+  if(!t)return;
+  t.prev.forEach(p=>{const d=drugs.find(x=>String(x.id)===String(p.id));if(d){d.status=p.status;d.statusOn=p.statusOn;d.statusBy=p.statusBy;}});
+  if(t.poIds.length)pos=pos.filter(p=>!t.poIds.includes(p.id));
+  t.done.forEach(id=>{const p=pos.find(x=>x.id===id);if(p)p.status='pending';});
+}
+function newTrack(){return{prev:[],poIds:[],done:[]};}
+function changeDrugStatus(id,val){
+  const d=drugs.find(x=>String(x.id)===String(id));if(!d)return;
+  const msg=setDrugStatus(d,val,'Drug Master');
+  saveAll();renderDrugs();renderPOs();renderPharmNotes();updPharmBadge();
+  toast(msg?'Pharmacist note added: '+msg:d.brand+' is now '+ST_LABEL[normStatus(val)]);
+}
+var _dmStatus='all';var _posSeq=0;
+function setDmStatus(s){_dmStatus=s;renderDrugs();}
+function renderDmStatusTabs(){
+  const el=document.getElementById('dm-st-tabs');if(!el)return;
+  const n=s=>drugs.filter(d=>normStatus(d.status)===s).length;
+  const tabs=[['all','All',drugs.length]].concat(ST_ORDER.map(s=>[s,ST_LABEL[s],n(s)])).concat([['none','Not set',n('')]]);
+  el.innerHTML=tabs.map(([k,l,c])=>`<button class="btn btn-xs ${_dmStatus===k?'btn-p':''}" style="margin:0 5px 6px 0" onclick="setDmStatus('${k}')">${l} (${c})</button>`).join('');
+}
+function dmStatusOk(d){if(_dmStatus==='all')return true;return normStatus(d.status)===(_dmStatus==='none'?'':_dmStatus);}
+
+// ---------- pharmacist alerts ----------
+function pharmWA(){return normMob(localStorage.getItem('pc_pharm_wa')||'');}
+function savePharmWA(v){localStorage.setItem('pc_pharm_wa',normMob(v));renderPharmAlerts();toast('Pharmacist WhatsApp number saved');}
+function waLink(text){const n=pharmWA();return'https://wa.me/'+(n?('91'+n):'')+'?text='+encodeURIComponent(text);}
+function openStatusNotes(){return pos.filter(p=>p.kind==='status'&&p.status==='pending').sort((a,b)=>(b.at||0)-(a.at||0)||(b.id||0)-(a.id||0));}
+function updPharmBadge(){
+  const nb=document.getElementById('nb-pharm');if(!nb)return;
+  const c=openStatusNotes().length;nb.textContent=c;nb.style.display=c?'inline-block':'none';
+}
+function statusNoteDone(id){const p=pos.find(x=>String(x.id)===String(id));if(p){p.status='done';saveAll();renderPharmAlerts();renderPOs();updPharmBadge();}}
+function renderPharmAlerts(){
+  const el=document.getElementById('pharm-alerts');if(!el)return;
+  const list=openStatusNotes();
+  const all=list.map(p=>'• '+p.note).join('\n');
+  el.innerHTML=`<div class="card" style="margin-bottom:14px;border-color:${list.length?'var(--accent)':'var(--border)'}">
+    <div class="ch"><div class="ct" style="margin:0">To do for the pharmacist (${list.length})</div>
+      ${list.length?`<a class="btn btn-sm btn-p" target="_blank" rel="noopener" href="${esc(waLink('Pharmacy to-do from Dr. (PharmaCom):\n'+all))}">Send all on WhatsApp</a>`:''}</div>
+    ${list.length?list.map(p=>`<div class="ri" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+      <div style="flex:1;min-width:200px"><span class="badge ${p.pri==='Urgent'?'br':'bb'}" style="margin-right:6px">${esc(ST_LABEL[normStatus(p.newStatus)]||'Note')}</span>${esc(p.note)}<div style="font-size:11px;color:var(--text3);margin-top:2px">${p.createdOn?fmtDate(p.createdOn):''}</div></div>
+      <div style="display:flex;gap:6px"><a class="btn btn-xs" target="_blank" rel="noopener" href="${esc(waLink(p.note))}">WhatsApp</a><button class="btn btn-xs btn-p" onclick="statusNoteDone('${esc(String(p.id))}')">Done</button></div>
+    </div>`).join(''):'<div style="font-size:13px;color:var(--text3)">Nothing to buy or stop right now. Notes appear here when a drug\'s status changes.</div>'}
+    <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--text2)">Pharmacist WhatsApp number (optional):
+      <input id="pharm-wa" value="${esc(pharmWA())}" placeholder="10 digits" style="width:130px;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:12px">
+      <button class="btn btn-xs" onclick="savePharmWA(document.getElementById('pharm-wa').value)">Save</button>
+      <span style="color:var(--text3)">WhatsApp opens with the message ready. You press Send.</span></div>
+  </div>`;
+}
+
+// ---------- approval queue: fixes to what the MR typed ----------
+var _subEdits={};
+function loadSubEdits(){try{_subEdits=JSON.parse(localStorage.getItem('pc_sub_edits')||'{}')||{};}catch{_subEdits={};}}
+function saveSubEdits(){try{localStorage.setItem('pc_sub_edits',JSON.stringify(_subEdits));}catch{}}
+function subDrugsOf(s,id){
+  const arr=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
+  const e=_subEdits[String(id)]||_subEdits[_subId(s)]||{};
+  return(Array.isArray(arr)?arr:[]).map((d,i)=>e[i]?Object.assign({},d,e[i],{_fixed:true,_typed:d.brand}):d);
+}
+function _bkey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function _lev(a,b){
+  if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+  return prev[n];
+}
+// Closest Drug Master brand to what the MR typed (spelling slips, spaces, case)
+function didYouMean(brand,co){
+  const k=_bkey(brand);if(k.length<3)return null;
+  if(drugs.some(d=>sameBrand(d.brand,brand)))return null;
+  let best=null,bs=0;
+  drugs.forEach(d=>{
+    const b=_bkey(d.brand);if(!b)return;
+    let s=1-_lev(k,b)/Math.max(k.length,b.length);
+    if(b.length>=4&&k.length>=4&&(b.startsWith(k)||k.startsWith(b)))s=Math.max(s,0.75);
+    if(co&&sameCo(d.co,co))s+=0.08;
+    if(s>bs){bs=s;best=d;}
+  });
+  return bs>=0.72?best:null;
+}
+function _qv(id){const e=document.getElementById(id);return e?String(e.value).trim():'';}
+function toggleSubEdit(id,i){const el=document.getElementById('qe-'+id+'-'+i);if(el)el.style.display=el.style.display==='none'?'block':'none';}
+function saveSubEdit(id,i){
+  const p='qe-'+id+'-'+i+'-';
+  const fix={brand:toUpr(_qv(p+'brand')),gen:toUpr(_qv(p+'gen')),pack:toUpr(_qv(p+'pack')),grp:toUpr(_qv(p+'grp')),
+    mrp:parseFloat(_qv(p+'mrp'))||0,ptr:parseFloat(_qv(p+'ptr'))||0,sch:_qv(p+'sch')||'none',sv:parseFloat(_qv(p+'sv'))||0,sf:parseFloat(_qv(p+'sf'))||1,act:toUpr(_qv(p+'act'))};
+  if(!fix.brand){toast('Brand name is needed','e');return;}
+  const prob=schemeProblem(fix.mrp,fix.ptr,fix.sch,fix.sv,fix.sf);if(prob){toast(prob,'e');return;}
+  if(!_subEdits[id])_subEdits[id]={};
+  _subEdits[id][i]=fix;saveSubEdits();renderQueue();toast('Fixed: '+fix.brand+'. Saved with the visit when you press Save Visit.');
+}
+function useSuggestion(id,i,masterId){
+  const m=drugs.find(x=>String(x.id)===String(masterId));if(!m)return;
+  const s=_subStore['s_'+id];if(!s)return;
+  const d=subDrugsOf(s,id)[i]||{};
+  if(!_subEdits[id])_subEdits[id]={};
+  const prev=_subEdits[id][i]||{};
+  _subEdits[id][i]=Object.assign({gen:d.gen||m.gen||'',pack:d.pack||m.pack||'',mrp:d.mrp,ptr:d.ptr,sch:d.sch||'none',sv:d.sv,sf:d.sf||1,act:d.act||''},prev,{brand:m.brand});
+  saveSubEdits();renderQueue();toast('Using Drug Master name: '+m.brand);
+}
+function resetSubEdit(id,i){if(_subEdits[id]){delete _subEdits[id][i];if(!Object.keys(_subEdits[id]).length)delete _subEdits[id];saveSubEdits();}renderQueue();}
+function subEditForm(id,i,d){
+  const p='qe-'+id+'-'+i+'-';
+  const inp=(k,l,v,t)=>`<div class="fgroup"><label>${l}</label><input id="${p+k}" ${t?'type="'+t+'"':''} value="${esc(v==null?'':v)}" ${k==='brand'?'list="dl-brands"':''} ${k==='grp'?'list="dl-groups-q"':''}></div>`;
+  return`<div id="qe-${id}-${i}" style="display:none;background:var(--surface);border:1px dashed var(--border2);border-radius:var(--r);padding:10px;margin:6px 0">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Fix what the MR typed. The MR's own entry stays in the booking sheet.</div>
+    <div class="fg c3">${inp('brand','Brand',d.brand)}${inp('gen','Composition',d.gen)}${inp('pack','Pack',d.pack)}
+      ${inp('grp','Drug group',d.grp)}${inp('mrp','MRP ₹',d.mrp,'number')}${inp('ptr','PTR ₹',d.ptr,'number')}
+      <div class="fgroup"><label>Scheme</label><select id="${p}sch">${['none','fq','lp','act'].map(x=>`<option value="${x}" ${String(d.sch||'none')===x?'selected':''}>${{none:'No scheme',fq:'Free quantity (X + Y free)',lp:'% off landing',act:'Hospital activity'}[x]}</option>`).join('')}</select></div>
+      ${inp('sv','Scheme value (X or %)',d.sv,'number')}${inp('sf','Free qty (Y)',d.sf||1,'number')}</div>
+    ${inp('act','Activity detail',d.act)}
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-xs btn-p" onclick="saveSubEdit('${id}',${i})">Save fix</button><button class="btn btn-xs" onclick="toggleSubEdit('${id}',${i})">Close</button>${d._fixed?`<button class="btn btn-xs" onclick="resetSubEdit('${id}',${i})">Undo my fixes</button>`:''}</div>
+  </div>`;
+}
+// status chosen for a drug in the queue (his pick, or the one suggested by his decision)
+function subStatusFor(id,idx,d){
+  const st=_decOf((subDecisions[id]||{})[idx]);
+  if(st&&st.stUser)return normStatus(st.st);
+  const md=findMasterDrug(d&&d.brand);
+  const dec=st?st.dec:'discussed';
+  if(!dec||dec==='discussed')return md?normStatus(md.status):'';
+  return decToStatus(dec,md?md.status:'');
+}
+function setSubSt(id,idx,val){
+  if(!subDecisions[id])subDecisions[id]={};
+  const prev=_decOf(subDecisions[id][idx])||{dec:'discussed',pdate:''};
+  subDecisions[id][idx]=Object.assign({},prev,{st:normStatus(val),stUser:true});
+  saveSubDecisions();
+}
+// "what you already buy" lines for the queue and visit screens
+function groupLine(grp,exceptBrand){
+  if(!grp)return'';
+  const g=drugs.filter(x=>x.grp===grp&&!sameBrand(x.brand,exceptBrand));
+  if(!g.length)return`<div style="font-size:11px;color:var(--text3);margin-top:2px">No other brand of ${esc(grp)} in Drug Master.</div>`;
+  const use=g.filter(inUse);
+  const low=g.slice().sort((a,b)=>(a.landed||9e9)-(b.landed||9e9))[0];
+  return`<div style="font-size:11px;color:var(--text2);margin-top:2px">${esc(grp)}: ${use.length?'you use '+use.map(x=>`<b>${esc(x.brand)}</b> ₹${x.landed}`).join(', '):'none in use'}${low?` · lowest landed in master: <b>${esc(low.brand)}</b> ₹${low.landed} (${esc(low.co||'—')})`:''}</div>`;
+}
+function companyPanel(co){
+  if(!coKey(co))return'';
+  const list=drugs.filter(d=>sameCo(d.co,co)).sort((a,b)=>(inUse(b)-inUse(a))||String(a.brand).localeCompare(String(b.brand)));
+  if(!list.length)return`<div style="font-size:12px;color:var(--text3);margin:6px 0 10px">No drugs from ${esc(co)} in your Drug Master yet.</div>`;
+  const stk=list.filter(d=>d.inStock).length,act=list.filter(d=>normStatus(d.status)==='active').length;
+  return`<details style="margin:6px 0 10px"><summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--accent)">Your drugs from ${esc(co)}: ${list.length} in Drug Master, ${act} active, ${stk} in stock</summary>
+    <div class="tw" style="margin-top:6px"><table><thead><tr><th>Brand</th><th>Group</th><th>MRP</th><th>Landed</th><th>Benefit</th><th>Scheme</th><th>Status</th><th>Stock</th></tr></thead><tbody>
+    ${list.map(d=>{const s=stock.find(x=>sameBrand(x.brand,d.brand));return`<tr><td><b>${esc(d.brand)}</b><div style="font-size:10px;color:var(--text3)">${esc(d.pack||'')}</div></td><td style="font-size:11px">${esc(d.grp)}</td><td>₹${d.mrp}</td><td><b>₹${d.landed}</b></td><td>${d.ben}%</td><td style="font-size:11px">${esc(schLabel(d))}</td><td>${stBadge(d.status)}</td><td>${d.inStock?'<span class="badge bg">'+(s&&s.qty?esc(s.qty):'Yes')+'</span>':'<span class="badge bgr">No</span>'}</td></tr>`;}).join('')}
+    </tbody></table></div></details>`;
+}
+
+// ---------- stock list import (Excel / CSV) ----------
+var _stkRows=null,_stkHead=0,_stkPlan=null;
+var STK_NAME=['productname','itemname','product','item','drugname','brandname','brand','medicine','description','name','particulars'];
+var STK_QTY=['stockunits','closingstock','closingqty','currentstock','stockqty','balanceqty','balance','closing','stock','qty','quantity'];
+var STK_MRP=['mrppack','mrp'];
+var STK_RATE=['ratepack','purchaserate','purrate','prate','costprice','netrate','rate','cost','ptr','landing'];
+var STK_CO=['companymanufacturer','company','manufacturer','mfg','mfr','companyname','mfgname'];
+var STK_PACK=['unitpack','packsize','packing','unit','pack'];
+var STK_SUP=['supplier','distributor','stockist','vendor'];
+var STK_SCH=['schemeonlastpurchase','scheme','freeqty','free'];
+var STK_SOLD=['monthlyunitssold','monthlysale','monthlysold','avgmonthly','monthlyqty','sold'];
+var STK_GEN=['genericnamecomposition','composition','genericname','generic','salt','content'];
+function stockFile(e){
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const wb=f.name.toLowerCase().endsWith('.csv')?XLSX.read(ev.target.result,{type:'string'}):XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      stockRowsLoaded(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),f.name);
+    }catch(err){toast('Could not read file: '+err.message,'e');}
+  };
+  if(f.name.toLowerCase().endsWith('.csv'))reader.readAsText(f);else reader.readAsArrayBuffer(f);
+}
+function stockRowsLoaded(rows,fname){
+  rows=(rows||[]).filter(r=>Array.isArray(r)&&r.some(c=>String(c).trim()!==''));
+  if(rows.length<2){toast('The file looks empty','e');return;}
+  // header = first of the top 15 rows that has a name-like column
+  let h=0;for(let i=0;i<Math.min(15,rows.length);i++){if(guessCol(rows[i],STK_NAME)!==''){h=i;break;}}
+  _stkRows=rows;_stkHead=h;
+  const head=rows[h];
+  const opts=`<option value="">— skip —</option>`+head.map((c,i)=>`<option value="${i}">${esc(String(c)||('Column '+(i+1)))}</option>`).join('');
+  const f=[['stk-c-name','Drug / product name',STK_NAME],['stk-c-qty','Stock quantity',STK_QTY],['stk-c-mrp','MRP',STK_MRP],['stk-c-rate','Purchase rate',STK_RATE],['stk-c-co','Company',STK_CO],['stk-c-pack','Units per pack',STK_PACK],['stk-c-gen','Composition',STK_GEN],['stk-c-sup','Supplier (optional)',STK_SUP],['stk-c-sch','Scheme on last purchase (optional)',STK_SCH],['stk-c-sold','Units sold a month (optional)',STK_SOLD]];
+  document.getElementById('stk-map').innerHTML=`<div style="font-size:12px;margin:8px 0"><b>${esc(fname||'File')}</b>: ${rows.length-h-1} rows. Check the columns, then press Check matches.</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;max-width:520px;font-size:13px">${f.map(([id,l])=>`<div>${l}</div><select id="${id}" style="padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">${opts}</select>`).join('')}</div>
+    <div class="fa" style="margin-top:10px"><button class="btn btn-p btn-sm" onclick="stockPreview()">Check matches</button></div>`;
+  f.forEach(([id,,c])=>{let g=guessCol(head,c);if(id==='stk-c-qty'&&g===''){g='';}if(g!==''&&!(id!=='stk-c-name'&&String(g)===String(guessCol(head,STK_NAME))))document.getElementById(id).value=g;});
+  document.getElementById('stk-prev').innerHTML='';
+}
+function _cell(r,id){const v=document.getElementById(id)?.value;return v===''||v==null?'':r[+v];}
+function stockPreview(){
+  if(!_stkRows)return;
+  if(document.getElementById('stk-c-name').value===''){toast('Pick the drug name column','e');return;}
+  const byBrand={};const plan={sure:[],maybe:[],none:[]};
+  _stkRows.slice(_stkHead+1).forEach(r=>{
+    const name=String(_cell(r,'stk-c-name')).replace(/\s+/g,' ').trim();if(!name)return;
+    if(/^(total|grand total|sub total)/i.test(name))return;
+    const row={name,qty:_num(_cell(r,'stk-c-qty')),mrp:_num(_cell(r,'stk-c-mrp')),rate:_num(_cell(r,'stk-c-rate')),co:String(_cell(r,'stk-c-co')).trim(),pack:String(_cell(r,'stk-c-pack')).trim(),gen:String(_cell(r,'stk-c-gen')).trim().replace(/^-$/,''),sup:String(_cell(r,'stk-c-sup')).trim(),sch:String(_cell(r,'stk-c-sch')).trim(),sold:_num(_cell(r,'stk-c-sold'))};
+    let m=matchImportBrand(name);
+    if(m&&m.how==='exact'){row.d=m.d;plan.sure.push(row);}
+    else{const g=(m&&m.d)||didYouMean(name,row.co);if(g){row.d=g;plan.maybe.push(row);}else plan.none.push(row);}
+  });
+  // same drug on several rows (batches): add the quantities
+  ['sure','maybe'].forEach(k=>{const seen={};plan[k]=plan[k].filter(r=>{const key=String(r.d.id);if(seen[key]){seen[key].qty+=r.qty;seen[key].batches++;return false;}r.batches=1;seen[key]=r;return true;});});
+  {const seen={};plan.none=plan.none.filter(r=>{const key=r.name.toLowerCase();if(seen[key]){seen[key].qty+=r.qty;return false;}seen[key]=r;return true;});}
+  _stkPlan=plan;
+  const inMaster=new Set(plan.sure.concat(plan.maybe).map(r=>String(r.d.id)));
+  const missing=drugs.filter(d=>!inMaster.has(String(d.id)));
+  document.getElementById('stk-prev').innerHTML=`
+    <div class="mg" style="margin:12px 0"><div class="mc"><div class="ml">Matched</div><div class="mv">${plan.sure.length}</div></div><div class="mc"><div class="ml">Probably the same</div><div class="mv">${plan.maybe.length}</div></div><div class="mc"><div class="ml">Not in Drug Master</div><div class="mv">${plan.none.length}</div></div><div class="mc"><div class="ml">In master, not in file</div><div class="mv">${missing.length}</div></div></div>
+    ${plan.maybe.length?`<div class="ct" style="margin-top:6px">Probably the same drug (tick the right ones)</div><div class="tw"><table><thead><tr><th>Use</th><th>In your file</th><th>Drug Master</th><th>Qty</th></tr></thead><tbody>${plan.maybe.map((r,i)=>`<tr><td><input type="checkbox" id="stk-m-${i}" checked></td><td>${esc(r.name)}</td><td><b>${esc(r.d.brand)}</b> <span style="font-size:11px;color:var(--text3)">${esc(r.d.co||'')}</span></td><td>${r.qty}</td></tr>`).join('')}</tbody></table></div>`:''}
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" id="stk-clear"> Mark the ${missing.length} Drug Master drugs that are not in this file as not in stock</label>
+    <div class="fa"><button class="btn btn-p" onclick="stockApply()">Apply to Drug Stock</button>${plan.none.length?` <button class="btn btn-sm" onclick="exportX(stockUnmatchedExp(),'not_in_drug_master.xlsx')">Export the ${plan.none.length} not in Drug Master</button>`:''}${plan.none.filter(r=>r.gen).length?` <button class="btn btn-sm" onclick="stockAddAll()">Add the ${plan.none.filter(r=>r.gen).length} with a composition to Drug Master</button>`:''}</div>
+    ${plan.none.length?`<div class="ct" style="margin-top:12px">Not in Drug Master (${plan.none.length})</div><div class="tw" style="max-height:320px;overflow:auto"><table><thead><tr><th>Name in file</th><th>Composition</th><th>Company</th><th>Qty</th><th>MRP</th><th>Rate</th><th></th></tr></thead><tbody>${plan.none.slice(0,400).map((r,i)=>`<tr><td>${esc(r.name)}</td><td style="font-size:11px">${esc(r.gen||'—')}${stkGroupFor(r.gen)?'<br><span class="badge bb" style="font-size:10px">'+esc(stkGroupFor(r.gen))+'</span>':''}</td><td style="font-size:11px">${esc(r.co)}</td><td>${r.qty}</td><td>${r.mrp||''}</td><td>${r.rate||''}</td><td><button class="btn btn-xs" onclick="stockToMaster(${i})">Add to Drug Master</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function stockUnmatchedExp(){return(_stkPlan?_stkPlan.none:[]).map(r=>({'Name in file':r.name,Composition:r.gen,'Likely group':stkGroupFor(r.gen),Company:r.co,'Units per pack':r.pack,'Stock (units)':r.qty,MRP:r.mrp,'Purchase rate':r.rate}));}
+// composition -> his drug group, learned from the stock rows that matched Drug Master
+function _genKey(g){return String(g||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9+ ]/g,' ').replace(/\s+/g,' ').trim();}
+function stkGroupFor(gen){
+  const k=_genKey(gen);if(!k||!_stkPlan)return'';
+  const hit=_stkPlan.sure.concat(_stkPlan.maybe).find(r=>_genKey(r.gen)===k&&r.d&&r.d.grp);
+  if(hit)return hit.d.grp;
+  const md=drugs.find(d=>d.gen&&_genKey(d.gen)===k&&d.grp);return md?md.grp:'';
+}
+function stockApply(){
+  if(!_stkPlan)return;
+  const use=_stkPlan.sure.concat(_stkPlan.maybe.filter((r,i)=>document.getElementById('stk-m-'+i)?.checked));
+  let n=0;
+  // no quantity column = a details-only file (company, composition, supplier...): stock is left as it is
+  const qtyOn=document.getElementById('stk-c-qty')?.value!=='';
+  use.forEach(r=>{
+    const d=r.d;
+    if(r.co)d.co=(pharmas.find(p=>sameCo(p.name,r.co))||{}).name||toUpr(r.co);
+    if(r.gen&&!d.gen)d.gen=toUpr(r.gen);
+    if(!qtyOn){let s=stock.find(x=>sameBrand(x.brand,d.brand));if(s){if(r.sup)s.supplier=r.sup;if(r.sch)s.scheme=r.sch;if(r.sold)s.monthly=r.sold;}n++;return;}
+    let s=stock.find(x=>sameBrand(x.brand,d.brand));
+    if(!s){s={brand:d.brand,since:tod(),qty:0};stock.push(s);}
+    s.qty=r.qty;s.checkedOn=tod();if(r.rate)s.rate=r.rate;if(r.mrp)s.mrp=r.mrp;if(_num(r.pack))s.perPack=_num(r.pack);if(r.sup)s.supplier=r.sup;if(r.sch)s.scheme=r.sch;if(r.sold)s.monthly=r.sold;
+    d.inStock=true;if(r.rate)d.buyRate=r.rate;if(r.gen&&!d.gen)d.gen=toUpr(r.gen);if(r.co&&!String(d.co||'').trim())d.co=toUpr(r.co);
+    if(!normStatus(d.status)){d.status='active';d.statusOn=tod();d.statusBy='Stock list';}
+    n++;
+  });
+  let cleared=0;
+  if(qtyOn&&document.getElementById('stk-clear')?.checked){
+    const keep=new Set(use.map(r=>String(r.d.id)));
+    drugs.forEach(d=>{if(!keep.has(String(d.id))&&d.inStock){d.inStock=false;cleared++;}});
+    stock=stock.filter(s=>{const d=findMasterDrug(s.brand);return!d||keep.has(String(d.id));});
+  }
+  localStorage.setItem('pc_stock_checked',tod());
+  saveAll();renderStock();renderDrugs();renderPharmNotes();
+  toast(qtyOn?(n+' drugs marked in stock'+(cleared?', '+cleared+' marked not in stock':'')+'. Drugs with no status became Active.'):(n+' drugs updated with company and other details. Stock quantities were not changed.'));
+}
+function stockToMaster(i){
+  const r=_stkPlan&&_stkPlan.none[i];if(!r)return;
+  nav('drugs',document.querySelectorAll('.ni')[3]);
+  clearDrugForm();
+  document.getElementById('dm-brand').value=toUpr(r.name);
+  document.getElementById('dm-pack').value=toUpr(r.pack||'');
+  document.getElementById('dm-gen').value=toUpr(r.gen||'');
+  {const g=stkGroupFor(r.gen);if(g)_ensureOpt(document.getElementById('dm-grp'),g);}
+  if(r.mrp)document.getElementById('dm-mrp').value=r.mrp;
+  if(r.rate)document.getElementById('dm-ptr').value=r.rate;
+  const pm=pharmas.find(p=>sameCo(p.name,r.co));
+  if(r.co)_ensureOpt(document.getElementById('dm-co'),pm?pm.name:toUpr(r.co));
+  autoLanded();
+  setTimeout(()=>{const g=document.getElementById('dm-grp');if(g){g.style.border='2px solid var(--red)';g.focus();}},150);
+  toast('Pick the drug group, then press Add Drug. Mark it in stock afterwards, or import the file again.','i');
+}
+
+// ---------- monthly price and company check ----------
+// tablets/capsules in a pack, only when the pack text says it plainly ("10", "10 tab", "1x10")
+function packUnits(p){
+  const s=String(p==null?'':p).trim().toLowerCase().replace(/\s+/g,' ');
+  if(!s)return 0;
+  if(/ml|gm|\bg\b|mg|iu|kg|ltr|vial|vail|amp|inj|cartridge|pen|kit|sachet/.test(s))return 0;
+  let m=s.match(/^1\s*[x*×]\s*(\d{1,3})\s*(tab|tabs|tablets?|caps?|capsules?|'s|s)?\.?$/);if(m)return+m[1];
+  m=s.match(/^(\d{1,3})\s*(tab|tabs|tablets?|caps?|capsules?|'s|s|t|c)?\.?$/);if(m)return+m[1];
+  return 0;
+}
+function _avgUnits(brand){const sl=sales.filter(s=>sameBrand(s.brand,brand));if(sl.length)return sl.reduce((a,s)=>a+s.units,0)/sl.length;const st=stock.find(s=>sameBrand(s.brand,brand));return st&&st.monthly?_num(st.monthly)/(_num(st.perPack)||1):0;}
+// MR offers in the last 120 days that beat the Drug Master price of the same brand
+function recentOffers(){
+  const from=addDays(tod(),-120);const best={};
+  visits.forEach(v=>{if(dk(v.date)<from)return;(v.drugs||[]).forEach(vd=>{
+    const md=findMasterDrug(vd.brand);if(!md||!(vd.landed>0))return;
+    const k=String(md.id);if(!best[k]||vd.landed<best[k].landed)best[k]={landed:vd.landed,sch:vd.sch,sv:vd.sv,sf:vd.sf,act:vd.act,mr:v.mr,date:dk(v.date)};
+  });});
+  return best;
+}
+function monthlyData(){
+  const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>coKey(p.name));
+  const offers=recentOffers();
+  const cost=d=>{const o=offers[String(d.id)];const l=(o&&o.landed<d.landed)?o.landed:d.landed;return{l,offer:(o&&o.landed<d.landed)?o:null};};
+  const cheaper=[];
+  const grpNames=[...new Set(drugs.map(d=>d.grp).filter(Boolean))];
+  grpNames.forEach(g=>{
+    const all=drugs.filter(d=>d.grp===g);
+    all.filter(inUse).forEach(u=>{
+      const cu=cost(u),uu=packUnits(u.pack);
+      all.forEach(c=>{
+        if(c===u||normStatus(c.status)==='discontinued'||bl.includes(coKey(c.co)))return;
+        if(inUse(c)&&sameCo(c.co,u.co))return;
+        const cc=cost(c),cuu=packUnits(c.pack);
+        let basis,a,b;
+        if(uu&&cuu&&!(uu===1&&cuu===1)){basis='per tablet';a=cu.l/uu;b=cc.l/cuu;}
+        else if(_bkey(u.pack)&&_bkey(u.pack)===_bkey(c.pack)){basis='per pack (same pack)';a=cu.l;b=cc.l;}
+        else{basis='per pack (check pack size)';a=cu.l;b=cc.l;}
+        // v7.5: cheaper brands, and other companies' brands up to 20% dearer (his ask: +/- 20%)
+        if(!(a>0&&b>0)||b>a*1.2)return;
+        if(sameCo(c.co,u.co)&&b>a*0.95)return;
+        const units=_avgUnits(u.brand);
+        const save=b>=a||basis==='per pack (check pack size)'?0:(basis==='per tablet'?(a-b)*units*(uu||1):(a-b)*units);
+        cheaper.push({grp:g,use:u,useCost:a,alt:c,altCost:b,altOffer:cc.offer,basis,pct:Math.round((a-b)/a*100),save:Math.round(save)});
+      });
+    });
+  });
+  // up to 4 options per drug in use, cheapest first; listed under the drug in use
+  cheaper.sort((x,y)=>String(x.grp).localeCompare(String(y.grp))||String(x.use.brand).localeCompare(String(y.use.brand))||(y.pct-x.pct));
+  const per={};const top=cheaper.filter(r=>{const k=String(r.use.id);per[k]=(per[k]||0)+1;return per[k]<=4;});
+  // companies
+  const use=drugs.filter(inUse);const cos={};
+  use.forEach(d=>{const k=coKey(d.co)||'(no company)';if(!cos[k])cos[k]={name:d.co||'(no company)',drugs:[],grps:new Set(),rev:0};cos[k].drugs.push(d);cos[k].grps.add(d.grp);
+    const sl=sales.filter(s=>sameBrand(s.brand,d.brand));if(sl.length)cos[k].rev+=sl.reduce((a,s)=>a+s.revenue,0)/sl.length;});
+  const totRev=Object.values(cos).reduce((a,c)=>a+c.rev,0);
+  const companies=Object.values(cos).map(c=>({name:c.name,n:c.drugs.length,share:use.length?Math.round(c.drugs.length/use.length*100):0,revShare:totRev?Math.round(c.rev/totRev*100):0,grps:[...c.grps],
+    others:[...c.grps].filter(g=>drugs.some(x=>x.grp===g&&!sameCo(x.co,c.name)&&normStatus(x.status)!=='discontinued'))})).sort((a,b)=>b.n-a.n);
+  const month=tod().slice(0,7);
+  const changed=drugs.filter(d=>dk(d.statusOn).slice(0,7)===month);
+  return{cheaper:top,companies,useCount:use.length,changed,offersUsed:Object.keys(offers).length,stockChecked:localStorage.getItem('pc_stock_checked')||''};
+}
+function genMonthly(){
+  const el=document.getElementById('mon-out');if(!el)return;
+  const D=monthlyData();
+  const rs=x=>'₹'+(Math.round(x*100)/100);
+  const big=D.companies.filter(c=>c.n>=5||c.share>=25);
+  el.innerHTML=`
+   <div class="mg" style="margin-bottom:14px"><div class="mc"><div class="ml">Drugs in use</div><div class="mv">${D.useCount}</div></div><div class="mc"><div class="ml">Cheaper options</div><div class="mv">${D.cheaper.filter(r=>r.pct>0).length}</div></div><div class="mc"><div class="ml">Companies supplying</div><div class="mv">${D.companies.length}</div></div><div class="mc"><div class="ml">Status changes this month</div><div class="mv">${D.changed.length}</div></div></div>
+   ${D.useCount?'':'<div class="ri" style="margin-bottom:12px">No drug is marked Active, Planned or in stock yet. Import your stock list on Drug Stock, or set statuses in Drug Master, then press Generate again.</div>'}
+   <div style="font-size:12px;color:var(--text3);margin-bottom:10px">"In use" means Active, Planned or in stock. Same drug group = same composition. Prices include MR offers from the last 120 days. ${D.stockChecked?'Stock list last imported '+fmtDate(D.stockChecked)+'.':'Stock list not imported yet.'}</div>
+   <div class="ct">Same composition from other companies (cheaper, or up to 20% dearer)</div>
+   ${D.cheaper.length?`<div class="tw"><table><thead><tr><th>Group</th><th>You use</th><th>Cheaper option</th><th>Price vs yours</th><th>Compared</th><th>Est. saving/mo</th></tr></thead><tbody>${D.cheaper.map(r=>`<tr>
+     <td style="font-size:11px">${esc(r.grp)}</td>
+     <td><b>${esc(r.use.brand)}</b><div style="font-size:11px;color:var(--text3)">${esc(r.use.co||'')} · ${esc(r.use.pack||'')} · ${rs(r.useCost)}</div></td>
+     <td><b>${esc(r.alt.brand)}</b> ${stBadge(r.alt.status)}<div style="font-size:11px;color:var(--text3)">${esc(r.alt.co||'')} · ${esc(r.alt.pack||'')} · ${rs(r.altCost)}${r.altOffer?' · MR offer '+fmtDate(r.altOffer.date):''} · MRP ₹${r.alt.mrp}</div></td>
+     <td>${r.pct>0?`<b style="color:var(--accent)">${r.pct}% cheaper</b>`:r.pct<0?`<b style="color:var(--amber)">${-r.pct}% dearer</b>`:'same price'}</td><td style="font-size:11px">${esc(r.basis)}</td><td>${r.save>0?'₹'+r.save.toLocaleString():'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p style="font-size:13px;color:var(--text3)">No other company has the same drug within 20% of your price.</p>'}
+   <div class="ct" style="margin-top:18px">Companies with many of your drugs</div>
+   ${D.companies.length?`<div class="tw"><table><thead><tr><th>Company</th><th>Drugs in use</th><th>Share</th><th>Sales share</th><th>Groups where another company also offers</th></tr></thead><tbody>${D.companies.map(c=>`<tr class="${c.n>=5||c.share>=25?'best-row':''}"><td><b>${esc(c.name)}</b></td><td>${c.n}</td><td>${c.share}%</td><td>${c.revShare?c.revShare+'%':'—'}</td><td style="font-size:11px">${c.others.map(esc).join(', ')||'—'}</td></tr>`).join('')}</tbody></table></div>
+     ${big.length?`<div class="ri" style="margin-top:8px;font-size:13px">${big.map(c=>`<b>${esc(c.name)}</b> supplies ${c.n} of your ${D.useCount} drugs in use${c.others.length?`. Other companies also offer ${c.others.slice(0,4).map(esc).join(', ')}${c.others.length>4?' and more':''}`:''}.`).join('<br>')}</div>`:''}`:'<p style="font-size:13px;color:var(--text3)">No drugs in use yet.</p>'}
+   ${D.changed.length?`<div class="ct" style="margin-top:18px">Status changes this month</div><div class="tw"><table><thead><tr><th>Brand</th><th>Company</th><th>Now</th><th>Changed on</th><th>From</th></tr></thead><tbody>${D.changed.map(d=>`<tr><td><b>${esc(d.brand)}</b></td><td>${esc(d.co||'')}</td><td>${stBadge(d.status)}</td><td>${fmtDate(d.statusOn)}</td><td style="font-size:11px">${esc(d.statusBy||'')}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  localStorage.setItem('pc_monthly_last',tod());
+}
+function monthlyExp(){
+  const D=monthlyData();
+  return D.cheaper.map(r=>({Group:r.grp,'You use':r.use.brand,'Your company':r.use.co,'Your pack':r.use.pack,'Your cost':Math.round(r.useCost*100)/100,'Cheaper option':r.alt.brand,'Option company':r.alt.co,'Option pack':r.alt.pack,'Option cost':Math.round(r.altCost*100)/100,'Option status':ST_LABEL[normStatus(r.alt.status)],'Price vs yours':r.pct>0?r.pct+'% cheaper':r.pct<0?(-r.pct)+'% dearer':'same',Compared:r.basis,'Est saving per month':r.save||''}))
+    .concat([{}]).concat(D.companies.map(c=>({Group:'COMPANY','You use':c.name,'Your company':c.n+' drugs in use','Your pack':c.share+'% of drugs in use','Your cost':c.revShare?c.revShare+'% of sales':'','Cheaper option':c.others.join(', ')})));
+}
+
+// ---------- ranked list of the same drug from other companies (hover or tap) ----------
+// rows: every Drug Master brand in the group plus the best MR offer of the last 120 days,
+// ranked by landed price per tablet when the packs say it, else per pack
+function rankedGroup(grp,offer){
+  if(!grp)return[];
+  const offers=recentOffers();
+  const rows=drugs.filter(d=>d.grp===grp).map(d=>{const o=offers[String(d.id)];const better=o&&o.landed<d.landed;
+    return{brand:d.brand,co:d.co,pack:d.pack,mrp:d.mrp,landed:better?o.landed:d.landed,sch:better?schLabel(o):schLabel(d),ben:d.ben,status:d.status,inStock:d.inStock,from:better?'MR offer '+fmtDate(o.date):'Drug Master'};});
+  if(offer&&offer.brand){
+    const L=calcLanded(offer.mrp,offer.ptr,offer.sch||'none',offer.sv,offer.sf||1);
+    const i=rows.findIndex(r=>sameBrand(r.brand,offer.brand));
+    const me={brand:toUpr(offer.brand),co:offer.co||'',pack:offer.pack||'',mrp:_num(offer.mrp),landed:L,sch:schLabel({sch:offer.sch,sv:offer.sv,sf:offer.sf,act:offer.act}),ben:calcBen(_num(offer.mrp),L),status:i>=0?rows[i].status:'',inStock:i>=0?rows[i].inStock:false,from:'This offer',me:true};
+    if(i>=0)rows.splice(i,1);rows.push(me);
+  }
+  const allUnits=rows.every(r=>packUnits(r.pack)>0)&&!rows.every(r=>packUnits(r.pack)===1);
+  rows.forEach(r=>{r.u=packUnits(r.pack);r.cmp=allUnits?r.landed/r.u:r.landed;});
+  rows.sort((a,b)=>(a.cmp||9e9)-(b.cmp||9e9));
+  rows.basis=allUnits?'per tablet':'per pack';
+  return rows;
+}
+function rankHTML(grp,offer){
+  const rows=rankedGroup(grp,offer);
+  if(rows.length<2)return`<div style="font-size:12px;color:var(--text3)">${grp?'No other brand of '+esc(grp)+' in Drug Master yet.':'Set the drug group to compare.'}</div>`;
+  return`<div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px">${esc(grp)}: ranked by landed price ${rows.basis}</div><table style="font-size:11px"><thead><tr><th>#</th><th>Brand</th><th>Company</th><th>Landed</th><th>Scheme</th><th>Benefit</th><th>Status</th></tr></thead><tbody>${rows.map((r,i)=>`<tr style="${r.me?'background:var(--al);font-weight:600':''}"><td>${i+1}</td><td>${esc(r.brand)}<div style="color:var(--text3)">${esc(r.pack||'')}</div></td><td>${esc(r.co||'—')}</td><td>₹${Math.round(r.landed*100)/100}${rows.basis==='per tablet'?`<div style="color:var(--text3)">₹${Math.round(r.cmp*100)/100}/tab</div>`:''}</td><td>${esc(r.sch)}<div style="color:var(--text3)">${esc(r.from)}</div></td><td>${r.ben}%</td><td>${stBadge(r.status)}${r.inStock?' <span class="badge bg">Stock</span>':''}</td></tr>`).join('')}</tbody></table>${rows.basis==='per pack'?'<div style="font-size:10px;color:var(--text3);margin-top:3px">Pack sizes are not all clear, so this is per pack. Check the pack before comparing.</div>':''}`;
+}
+var _rkSeq=0;
+function rankPop(label,grp,offer){
+  const id='rk'+(++_rkSeq);
+  return`<span class="rk" tabindex="0" onclick="this.classList.toggle('open')" onkeydown="if(event.key==='Enter')this.classList.toggle('open')">${label}<span class="rk-ic">⇅</span><span class="rk-pop" id="${id}">${rankHTML(grp,offer)}</span></span>`;
+}
+
+// Adds every stock row that is not in Drug Master and has a composition, as Active and in stock.
+// Group = his existing group for that composition (learned from matched rows), else the composition.
+function stockAddAll(){
+  if(!_stkPlan)return;
+  const list=_stkPlan.none.filter(r=>r.gen&&!findMasterDrug(r.name));
+  if(!list.length){toast('Nothing to add','i');return;}
+  const noCo=list.filter(r=>!r.co).length;
+  if(!confirm('Add '+list.length+' drugs to Drug Master as Active and in stock?'+(noCo?'\n'+noCo+' of them have no company in the file.':'')+'\nYou can edit or delete any of them later.'))return;
+  let n=0;const now=Date.now();const qtyOn=document.getElementById('stk-c-qty')?.value!=='';
+  list.forEach((r,i)=>{
+    const grp=stkGroupFor(r.gen)||toUpr(_genKey(r.gen)).slice(0,60);
+    if(grp&&!groups.some(g=>sameName(g,grp)))groups.push(grp);
+    const mrp=_num(r.mrp),ptr=_num(r.rate),l=calcLanded(mrp,ptr,'none',0,1);
+    const pm=r.co?pharmas.find(p=>sameCo(p.name,r.co)):null;
+    drugs.push({id:now+i,brand:toUpr(r.name),gen:toUpr(r.gen),grp,co:pm?pm.name:toUpr(r.co||''),mr:'',pack:String(r.pack||''),mrp,ptr,sch:'none',sv:0,sf:1,act:'',landed:l,ben:calcBen(mrp,l),notes:'',inStock:qtyOn,addedOn:tod(),status:'active',statusOn:tod(),statusBy:'Stock list',buyRate:ptr||undefined});
+    if(!qtyOn){n++;return;}
+    let s=stock.find(x=>sameBrand(x.brand,r.name));if(!s){s={brand:toUpr(r.name),since:tod(),qty:0};stock.push(s);}
+    s.qty=r.qty;s.checkedOn=tod();if(ptr)s.rate=ptr;if(mrp)s.mrp=mrp;if(_num(r.pack))s.perPack=_num(r.pack);if(r.sup)s.supplier=r.sup;if(r.sch)s.scheme=r.sch;if(r.sold)s.monthly=r.sold;
+    n++;
+  });
+  _stkPlan.none=_stkPlan.none.filter(r=>!findMasterDrug(r.name));
+  localStorage.setItem('pc_stock_checked',tod());
+  saveAll();try{populateGroupSelects();}catch(e){}popDrugSelects();renderStock();renderDrugs();stockPreview();
+  toast(n+' drugs added to Drug Master. Check the new groups in Drug Master.');
+}
+
 // v7: hoisted from later in file so loadAll() can hydrate them. approvedSubs holds Save-Visit
 // + Mark-Complete records; rejectedSubs holds rejection records (with reason). Both are persisted
 // in saveAll so the queue stays clean even on a fresh device or after a sheet status-update fails.
@@ -1011,7 +1521,7 @@ function normalizeLoadedData(){
   drugs=_arr(drugs).filter(d=>d&&typeof d==='object');
   drugs.forEach(d=>{['mrp','ptr','sv','landed','ben'].forEach(k=>{if(d[k]!==undefined)d[k]=_num(d[k]);});
     d.sf=_num(d.sf)||1;d.inStock=_bool(d.inStock);d.brand=S(d.brand);d.gen=S(d.gen);d.grp=S(d.grp);d.co=S(d.co);d.mr=S(d.mr);
-    if(!d.sch)d.sch='none';});
+    if(!d.sch)d.sch='none';d.status=normStatus(d.status);d.statusOn=S(d.statusOn);if(d.buyRate!==undefined)d.buyRate=_num(d.buyRate);});
   mrs=_arr(mrs).filter(m=>m&&typeof m==='object');
   mrs.forEach(m=>{m.name=S(m.name);m.co=S(m.co);m.div=S(m.div);m.mob=S(m.mob);});
   pharmas=_arr(pharmas).filter(p=>p&&typeof p==='object');pharmas.forEach(p=>{p.name=S(p.name);if(!p.status)p.status='active';});
@@ -1021,7 +1531,7 @@ function normalizeLoadedData(){
     v.nmos.forEach(n=>{if(n)n.desc=S(n.desc);});});
   nmos=_arr(nmos).filter(n=>n&&typeof n==='object');nmos.forEach(n=>{n.desc=S(n.desc);n.type=S(n.type);});
   sales=_arr(sales).filter(s=>s&&typeof s==='object');sales.forEach(s=>{s.units=_num(s.units);s.revenue=_num(s.revenue);s.lc=_num(s.lc);s.pc=_num(s.pc);s.month=S(s.month);s.brand=S(s.brand);});
-  stock=_arr(stock).filter(s=>s&&typeof s==='object');stock.forEach(s=>{s.qty=_num(s.qty);s.brand=S(s.brand);});
+  stock=_arr(stock).filter(s=>s&&typeof s==='object');stock.forEach(s=>{s.qty=_num(s.qty);s.brand=S(s.brand);if(s.rate!==undefined)s.rate=_num(s.rate);});
   pos=_arr(pos).filter(p=>p&&typeof p==='object');pos.forEach(p=>{p.qty=_num(p.qty);p.brand=S(p.brand);});
   mrReminders=_arr(mrReminders).filter(r=>r&&typeof r==='object');mrReminders.forEach(r=>{r.done=_bool(r.done);});
   groups=_arr(groups).map(S).filter(Boolean);
@@ -1669,6 +2179,7 @@ function toUpr(s){return (s==null)?s:String(s).toUpperCase();}
 loadAll();
 loadProcessedSubIds();
 loadSubDecisions();
+loadSubEdits();
 loadPendingStatusUpdates();
 loadRestoredSubs();
 // v7.2: retry any sheet status updates that failed in a previous session
@@ -1805,6 +2316,7 @@ setTimeout(()=>{try{if(gsURL)fetchSubmissions(true);}catch{}},4000);
     try{mk('dl-mrs',mrs.map(m=>m.name));}catch(e){}
     try{mk('dl-brands',drugs.map(d=>d.brand));}catch(e){}
     try{mk('dl-generics',drugs.map(d=>d.gen));}catch(e){}
+    try{mk('dl-groups-q',groups);}catch(e){}
   };
 })();
 enhanceAllSelects();
@@ -1818,6 +2330,7 @@ function nav(id,el){
   if(el)el.classList.add('active');
   if(id==='dashboard')updDash();
   if(id==='report')genReport();
+  if(id==='monthly')genMonthly();
   if(id==='pharmacist')renderPharmNotes();
   if(id==='benefits')renderNMOs();
   if(id==='visits')renderVisits();
@@ -2480,13 +2993,30 @@ function _addDrugUpdate(existing,brand,grp,mrp,ptr,sch,sv,sf,l){
   existing.sch=sch;existing.sv=sv;existing.sf=sf;existing.act=document.getElementById('dm-act').value.trim();
   existing.landed=l||existing.landed;existing.ben=calcBen(mrp||existing.mrp,l||existing.landed);
   existing.notes=document.getElementById('dm-notes').value.trim()||existing.notes;
+  _statusFromSub(existing);
   clearDrugForm();renderDrugs();popDrugSelects();updDash();saveAll();toast('Drug updated: '+brand);
   _pendingDrugFromSub=null;
 }
 function _addDrugCommit(brand,grp,mrp,ptr,sch,sv,sf,l){
-  drugs.push({id:Date.now(),brand,gen:document.getElementById('dm-gen').value.trim(),grp,co:document.getElementById('dm-co').value,mr:document.getElementById('dm-mr').value,pack:document.getElementById('dm-pack').value.trim(),mrp,ptr,sch,sv,sf,act:document.getElementById('dm-act').value.trim(),landed:l,ben:calcBen(mrp,l),notes:document.getElementById('dm-notes').value.trim(),inStock:false,addedOn:tod()});
+  drugs.push({id:Date.now(),brand,gen:document.getElementById('dm-gen').value.trim(),grp,co:document.getElementById('dm-co').value,mr:document.getElementById('dm-mr').value,pack:document.getElementById('dm-pack').value.trim(),mrp,ptr,sch,sv,sf,act:document.getElementById('dm-act').value.trim(),landed:l,ben:calcBen(mrp,l),notes:document.getElementById('dm-notes').value.trim(),inStock:false,addedOn:tod(),status:''});
+  _statusFromSub(drugs[drugs.length-1]);
   clearDrugForm();renderDrugs();popDrugSelects();updDash();saveAll();toast('Drug added: '+brand);
   _pendingDrugFromSub=null;
+}
+// v7.5: a drug added from the approval queue takes the status picked there, and the
+// queue line takes the Drug Master name (so Save Visit finds it)
+function _statusFromSub(nd){
+  const pd=_pendingDrugFromSub;if(!pd||!pd.d||pd.d._sid==null||!nd)return;
+  const sid=String(pd.d._sid),idx=pd.d._idx;
+  if(!sameBrand(pd.d.brand,nd.brand)){
+    if(!_subEdits[sid])_subEdits[sid]={};
+    const s=_subStore['s_'+sid];const base=s?(subDrugsOf(s,sid)[idx]||{}):pd.d;
+    _subEdits[sid][idx]=Object.assign({gen:base.gen||'',pack:base.pack||'',mrp:base.mrp,ptr:base.ptr,sch:base.sch||'none',sv:base.sv,sf:base.sf||1,act:base.act||''},_subEdits[sid][idx]||{},{brand:nd.brand});
+    saveSubEdits();
+  }
+  const st=subStatusFor(sid,idx,{brand:nd.brand});
+  if(st){const m=setDrugStatus(nd,st,'MR visit',null,subToVisitDrug(pd.d));if(m)toast('Pharmacist note added: '+m,'i');}
+  try{renderQueue();updPharmBadge();}catch(e){}
 }
 // v7.4: edit a drug in place
 let _editingDrugId=null;
@@ -2537,7 +3067,7 @@ function renderDrugs(){
   const sort=document.getElementById('drug-sort').value;
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
   const today=tod();
-  let list=drugs.filter(d=>(!gf||d.grp===gf)&&(!q||(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)));
+  let list=drugs.filter(d=>dmStatusOk(d)&&(!gf||d.grp===gf)&&(!q||(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)));
   if(sort==='benefit')list.sort((a,b)=>b.ben-a.ben);
   else if(sort==='brand')list.sort((a,b)=>a.brand.localeCompare(b.brand));
   else if(sort==='mrp')list.sort((a,b)=>b.mrp-a.mrp);
@@ -2561,10 +3091,12 @@ function renderDrugs(){
       <td style="font-size:12px">${schLabel(d)}</td>
       <td style="font-size:12px">${lastDV?`<span class="badge ${dvIsToday?'bg':'bgr'}" style="display:block;margin-bottom:2px">${dvIsToday?'Today':fmtDate(lastDV.date)}</span><span style="font-size:11px;color:var(--text3)">${lastDV.mr||''}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
       <td>${d.inStock?'<span class="badge bg">Yes</span>':'<span class="badge bgr">No</span>'}</td>
+      <td><select onchange="changeDrugStatus('${esc(String(d.id))}',this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface);color:var(--text)">${stOptions(d.status)}</select>${d.statusOn?`<div style="font-size:10px;color:var(--text3)">${fmtDate(d.statusOn)}</div>`:''}</td>
       <td style="white-space:nowrap"><button class="btn btn-xs" onclick="editDrug(${d.id})">Edit</button> <button class="btn btn-xs btn-d" onclick="delDrug(${d.id})">Del</button></td>
     </tr>`;
   }).join('');
   document.getElementById('m-drugs').textContent=drugs.length;
+  renderDmStatusTabs();
   // v7.4: drugs with no company never show up for that company's MR, so list them
   const noCo=drugs.filter(d=>!String(d.co||'').trim());
   const w=document.getElementById('drug-warn');
@@ -2584,20 +3116,26 @@ function addVisitDrugRow(){
     <button class="btn btn-xs btn-d dr-del" onclick="removeVDR(${id})">✕</button>
     <div class="fg c3" style="margin-bottom:8px">
       <div class="fgroup"><label>Brand / Drug</label>
-        <select id="vdr-brand-${id}" onchange="autofillDrugScheme(${id})" style="font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)">
+        <select id="vdr-brand-${id}" onchange="autofillDrugScheme(${id});vdrSuggestSt(${id})" style="font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)">
           <option value="">Select drug</option>${drugOpts}
           <option value="__new__">+ Type new drug name</option>
         </select>
       </div>
-      <div class="fgroup"><label>Or Type Brand Name</label><input id="vdr-custom-${id}" placeholder="If not in drug master"></div>
+      <div class="fgroup"><label>Or Type Brand Name</label><input id="vdr-custom-${id}" placeholder="If not in drug master" onchange="vdrSuggestSt(${id})"></div>
       <div class="fgroup"><label>Decision</label>
-        <select id="vdr-dec-${id}" style="font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)">
+        <select id="vdr-dec-${id}" onchange="vdrSuggestSt(${id})" style="font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)">
           <option value="maybe">Maybe / Under Consideration</option>
           <option value="yes">Yes — Start / Purchase</option>
           <option value="no">No — Not Interested</option>
           <option value="promised">Promised (with date)</option>
         </select>
       </div>
+    </div>
+    <div class="fg c3" style="margin-bottom:8px">
+      <div class="fgroup"><label>Drug Master status</label>
+        <select id="vdr-st-${id}" onchange="this.dataset.user='1'" style="font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)">${stOptions('','Leave as is')}</select>
+        <div id="vdr-sthint-${id}" style="font-size:11px;color:var(--text3);margin-top:3px"></div></div>
+      <div class="fgroup span2" id="vdr-rank-${id}"></div>
     </div>
     <div class="fg c3">
       <div class="fgroup"><label>Scheme Offered</label>
@@ -2638,6 +3176,23 @@ function addVisitDrugRow(){
     if(v==='fq')lbl.textContent='Purchase Qty (X)';
     if(v==='lp')lbl.textContent='Reduction %';
   });
+}
+// v7.5: status suggestion and ranked list for one Log Visit drug row
+function vdrSuggestSt(id){
+  const sel=document.getElementById('vdr-st-'+id);if(!sel)return;
+  const md=findMasterDrug(_vdrBrand(id));
+  if(!sel.dataset.user)sel.value=decToStatus(document.getElementById('vdr-dec-'+id).value,md?md.status:'');
+  const h=document.getElementById('vdr-sthint-'+id);
+  if(h)h.textContent=md?'Now: '+ST_LABEL[normStatus(md.status)]+'. A change tells the pharmacist.':'Applies once the drug is in Drug Master.';
+  vdrRank(id);
+}
+function vdrRank(id){
+  const el=document.getElementById('vdr-rank-'+id);if(!el)return;
+  const brand=_vdrBrand(id);const md=findMasterDrug(brand);
+  if(!md||!md.grp){el.innerHTML='';return;}
+  const g=x=>document.getElementById(x+id)?.value;
+  const open=el.querySelector('details')?.open;
+  el.innerHTML=`<details ${open?'open':''}><summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--accent);margin-top:20px">Other companies' ${esc(md.grp)}, ranked by price</summary><div style="margin-top:6px">${rankHTML(md.grp,{brand,co:md.co,pack:md.pack,mrp:g('vdr-mrp-'),ptr:g('vdr-ptr-'),sch:g('vdr-sch-'),sv:g('vdr-sv-'),sf:g('vdr-sf-'),act:g('vdr-act-')})}</div></details>`;
 }
 function removeVDR(id){
   visitDrugRows=visitDrugRows.filter(x=>x!==id);
@@ -2718,6 +3273,7 @@ function calcVisitBen(id){
     document.getElementById('vdr-note-'+id).style.color=diff<0?'var(--accent)':diff>0?'var(--red)':'var(--text3)';
   }
   document.getElementById('vdr-ben-'+id).style.display='flex';
+  vdrRank(id);
 }
 function addNMOtoVisit(){
   const type=document.getElementById('nmo-type').value;
@@ -2750,7 +3306,7 @@ function collectVisitDrugs(){
     const sv=parseFloat(document.getElementById('vdr-sv-'+id).value)||0;
     const sf=parseFloat(document.getElementById('vdr-sf-'+id)?.value)||1;
     const l=calcLanded(mrp,ptr,sch,sv,sf);
-    return{brand,dec:document.getElementById('vdr-dec-'+id).value,sch,sv,sf,act:document.getElementById('vdr-act-'+id)?document.getElementById('vdr-act-'+id).value:'',mrp,ptr,landed:l,ben:calcBen(mrp,l),pdate:document.getElementById('vdr-pdate-'+id).value,notes:document.getElementById('vdr-notes-'+id).value.trim()};
+    return{brand,dec:document.getElementById('vdr-dec-'+id).value,st:normStatus(document.getElementById('vdr-st-'+id)?.value),sch,sv,sf,act:document.getElementById('vdr-act-'+id)?document.getElementById('vdr-act-'+id).value:'',mrp,ptr,landed:l,ben:calcBen(mrp,l),pdate:document.getElementById('vdr-pdate-'+id).value,notes:document.getElementById('vdr-notes-'+id).value.trim()};
   }).filter(Boolean);
 }
 function logVisit(){
@@ -2780,8 +3336,11 @@ function logVisit(){
       }
     }
   });
+  // v7.5: Drug Master status from this visit; a change adds a note for the pharmacist
+  const stNoted=new Set();let stNotes=0;
+  visitDrugsData.forEach(vd=>{const md=findMasterDrug(vd.brand);if(md&&vd.st){if(setDrugStatus(md,vd.st,'MR visit: '+mr,null,vd)){stNoted.add(_bkey(md.brand));stNotes++;}}});
   // create auto purchase notes for "yes" decisions
-  visitDrugsData.filter(vd=>vd.dec==='yes').forEach(vd=>{
+  visitDrugsData.filter(vd=>vd.dec==='yes'&&!stNoted.has(_bkey(vd.brand))).forEach(vd=>{
     pos.push({id:Date.now()+Math.random(),brand:vd.brand,co:mrObj.co||'',qty:0,pri:'Normal',note:`From MR visit with ${mr} on ${date}. ${vd.notes||''}`.trim(),status:'pending',visit:visits[visits.length-1].id,createdOn:date});
   });
   // clear form
@@ -2796,8 +3355,8 @@ function logVisit(){
   document.getElementById('visit-drugs-list').innerHTML='';
   document.getElementById('vd-empty').style.display='block';
   document.getElementById('nmo-visit-list').innerHTML='';
-  renderVisits();updDash();renderNMOs();renderPOs();saveAll();
-  toast(visitDrugsData.length?('Visit logged — '+visitDrugsData.length+' drug(s)'):'Visit logged (no drugs discussed)');
+  renderVisits();updDash();renderNMOs();renderPOs();renderDrugs();updPharmBadge();saveAll();
+  toast(visitDrugsData.length?('Visit logged — '+visitDrugsData.length+' drug(s)'+(stNotes?', '+stNotes+' note(s) for the pharmacist':'')):'Visit logged (no drugs discussed)');
 }
 function renderVisits(){
   const mrf=document.getElementById('vhist-mr-filter')?.value||'';
@@ -2826,16 +3385,17 @@ function renderVisits(){
 function renderMRDrugView(){
   const mrName=document.getElementById('vmr-sel').value;
   if(!mrName){document.getElementById('vmr-content').innerHTML='<p style="color:var(--text3);font-size:13px">Select an MR</p>';return;}
-  const mrDrugs=drugs.filter(d=>d.mr===mrName);
+  const mrCo=(mrs.find(m=>sameName(m.name,mrName))||{}).co||'';
+  const mrDrugs=drugs.filter(d=>d.mr===mrName||(mrCo&&sameCo(d.co,mrCo)));
   const mrVisits=visits.filter(v=>sameName(v.mr,mrName)).sort((a,b)=>dkCmp(b.date,a.date));
   // collect all drugs discussed across visits
   const visitDrugMap={};
   mrVisits.forEach(v=>v.drugs.forEach(vd=>{
     if(!visitDrugMap[vd.brand])visitDrugMap[vd.brand]={brand:vd.brand,lastDate:v.date,dec:vd.dec,ben:vd.ben,sch:vd.sch,sv:vd.sv,landed:vd.landed,pdate:vd.pdate};
   }));
-  let html=`<div style="margin-bottom:14px"><b>Drugs in Drug Master for ${mrName}:</b></div>`;
+  let html=`<div style="margin-bottom:14px"><b>Drugs in Drug Master for ${esc(mrName)}${mrCo?' and '+esc(mrCo):''}:</b></div>`;
   if(mrDrugs.length){
-    html+=`<div class="tw"><table><thead><tr><th>Brand</th><th>Group</th><th>MRP</th><th>Landed</th><th>Benefit%</th><th>Scheme</th><th>In Stock</th><th>Since</th><th>Avg Monthly Sales</th></tr></thead><tbody>`;
+    html+=`<div class="tw"><table><thead><tr><th>Brand</th><th>Group</th><th>MRP</th><th>Landed</th><th>Benefit%</th><th>Scheme</th><th>Status</th><th>In Stock</th><th>Since</th><th>Avg Monthly Sales</th></tr></thead><tbody>`;
     mrDrugs.forEach(d=>{
       const inSt=stock.find(s=>s.brand===d.brand);
       const sl=sales.filter(s=>s.brand===d.brand);
@@ -2847,6 +3407,7 @@ function renderMRDrugView(){
         <td style="font-family:'DM Mono',monospace">₹${d.landed}</td>
         <td style="font-weight:600;color:${d.ben>=20?'var(--accent)':d.ben>=10?'var(--amber)':'var(--red)'}">${d.ben}%</td>
         <td style="font-size:12px">${schLabel(d)}</td>
+        <td>${stBadge(d.status)}</td>
         <td>${d.inStock?`<span class="badge bg">Yes</span><span style="font-size:11px;color:var(--text3)"> since ${fmtDate(inSt?.since||'')}</span>`:'<span class="badge bgr">No</span>'}</td>
         <td style="font-size:11px;color:var(--text3)">${d.addedOn||'—'}</td>
         <td style="font-size:12px">${avgRev>0?`₹${avgRev.toLocaleString()}/mo<br><span style="font-size:11px;color:var(--text3)">${avgUnits} units avg</span>`:'—'}</td>
@@ -2915,7 +3476,7 @@ function renderStock(){
   document.getElementById('stock-tb').innerHTML=stock.map((s,i)=>{
     const d=drugs.find(x=>x.brand===s.brand)||{};
     // v7.4: remove by row number — a brand with an apostrophe broke the old button
-    return`<tr><td><b>${esc(s.brand)}</b></td><td>${esc(d.grp||'—')}</td><td>${esc(d.co||'—')}</td><td>${s.since?fmtDate(s.since):'—'}</td><td>${s.qty}</td><td><span class="badge bg">Available</span></td><td><button class="btn btn-xs btn-d" onclick="removeStock(stock[${i}].brand)">Remove</button></td></tr>`;
+    return`<tr><td><b>${esc(s.brand)}</b></td><td>${esc(d.grp||'—')}</td><td>${esc(d.co||'—')}</td><td>${s.since?fmtDate(s.since):'—'}</td><td>${s.qty}</td><td>${s.rate?'₹'+s.rate:'—'}</td><td>${stBadge(d.status)}</td><td><button class="btn btn-xs btn-d" onclick="removeStock(stock[${i}].brand)">Remove</button></td></tr>`;
   }).join('');
 }
 
@@ -3095,7 +3656,7 @@ function addPO(){
   ['po-qty','po-note'].forEach(id=>document.getElementById(id).value='');
   renderPOs();updDash();saveAll();toast('Purchase note created');
 }
-function updPOStatus(id,val){const p=pos.find(x=>x.id===id);if(p){p.status=val;renderPOs();saveAll();}}
+function updPOStatus(id,val){const p=pos.find(x=>x.id===id);if(p){p.status=val;renderPOs();saveAll();updPharmBadge();}}
 function delPO(id){pos=pos.filter(p=>p.id!==id);renderPOs();saveAll();}
 function renderPOs(){
   const sf=document.getElementById('po-fstt')?.value||'';
@@ -3108,6 +3669,7 @@ function renderPOs(){
       <option ${p.status==='pending'?'selected':''} value="pending">Pending</option>
       <option ${p.status==='ordered'?'selected':''} value="ordered">Ordered</option>
       <option ${p.status==='received'?'selected':''} value="received">Received</option>
+      <option ${p.status==='done'?'selected':''} value="done">Done</option>
     </select></td>
     <td style="font-size:11px;color:var(--text3)">${p.createdOn?fmtDate(p.createdOn):''}</td>
     <td><button class="btn btn-xs btn-d" onclick="delPO(${p.id})">Del</button></td>
@@ -3120,9 +3682,12 @@ function renderPharmNotes(){
   const gf=document.getElementById('pn-grp').value;
   const onlyStock=document.getElementById('pn-stock').checked;
   const onlyAction=document.getElementById('pn-action').checked;
+  const stf=document.getElementById('pn-status')?.value||'';
+  renderPharmAlerts();updPharmBadge();
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
   let list=drugs.filter(d=>{
     if(gf&&d.grp!==gf)return false;
+    if(stf&&normStatus(d.status)!==(stf==='none'?'':stf))return false;
     if(onlyStock&&!d.inStock)return false;
     // check pending action
     const hasPO=pos.some(p=>sameBrand(p.brand,d.brand)&&p.status==='pending');
@@ -3148,7 +3713,7 @@ function renderPharmNotes(){
           <div style="font-size:12px;color:var(--text2);margin-top:2px">${d.gen||''} ${d.gen&&d.pack?'·':''} ${d.pack||''}</div>
         </div>
         <div style="text-align:right">
-          <span class="badge bb" style="margin-bottom:3px">${d.grp}</span>
+          <span class="badge bb" style="margin-bottom:3px">${d.grp}</span> ${stBadge(d.status)}
           <div style="font-size:12px;color:var(--text2)">${d.co||'—'} ${d.mr?'| MR: '+d.mr:''}</div>
         </div>
       </div>
@@ -3207,6 +3772,7 @@ function genReport(){
 
 // =========== DASHBOARD ===========
 function updDash(){
+  try{updPharmBadge();}catch(e){}
   document.getElementById('m-drugs').textContent=drugs.length;
   document.getElementById('m-pharma').textContent=pharmas.filter(p=>p.status==='active').length;
   const today=tod();
@@ -3319,7 +3885,7 @@ function exportX(data,fn){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');
   XLSX.writeFile(wb,fn);toast('Exported: '+fn);
 }
-function drugsExp(){return drugs.map(d=>({Brand:d.brand,Generic:d.gen,Group:d.grp,Company:d.co,MR:d.mr,Pack:d.pack,'MRP ₹':d.mrp,'PTR ₹':d.ptr,'Landed ₹':d.landed,'Benefit%':d.ben,Scheme:schLabel(d),Activity:d.act,'In Stock':d.inStock?'Yes':'No',Notes:d.notes}));}
+function drugsExp(){return drugs.map(d=>({Brand:d.brand,Generic:d.gen,Group:d.grp,Company:d.co,MR:d.mr,Pack:d.pack,'MRP ₹':d.mrp,'PTR ₹':d.ptr,'Landed ₹':d.landed,'Benefit%':d.ben,Scheme:schLabel(d),Activity:d.act,'In Stock':d.inStock?'Yes':'No',Status:ST_LABEL[normStatus(d.status)],'Status changed':d.statusOn||'',Notes:d.notes}));}
 function pharmasExp(){return pharmas.map(p=>({Company:p.name,Division:p.div,Region:p.reg,Distributor:p.dist,Status:p.status,'Blacklist Reason':p.blReason,Notes:p.notes}));}
 function mrsExp(){return mrs.map(m=>({Name:m.name,Company:m.co,Division:m.div,Mobile:m.mob,Email:m.email,Territory:m.terr}));}
 // v7.4: visits with no drugs were left out of the export; dates exported in one format
@@ -3570,7 +4136,7 @@ function renderQueue(){
       s.id=id; // pin onto object so subsequent renders use the same id
     }
     id=String(id);
-    const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
+    const drugs_data=subDrugsOf(s,id);
     const nmos_data=parseNMOs(s['NMOs JSON']||s.nmos||'[]');
     const mrName=s['MR Name']||s.mr||'Unknown MR';
     const coName=s['Company']||s.co||'';
@@ -3611,11 +4177,15 @@ function renderQueue(){
       ${offDateAlert?`<div style="background:var(--rl);border:1px solid #f5a5a5;border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:10px;color:var(--red)">⚠ <b>OFF BOOKED APPOINTMENT DATE.</b> Booked: <b>${fmtDate(offDateAlert.booked)}</b> · Visited: <b>${fmtDate(offDateAlert.visited)}</b> · Difference: ${offDateAlert.diff} day${offDateAlert.diff>1?'s':''}.</div>`:''}
       ${dupeAlert.length?`<div style="background:var(--aml);border:1px solid #f5c170;border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:10px">⚠ <b>Duplicate MR:</b> ${dupeAlert.map(m=>toUpr(m.name)).join(', ')} also registered for ${toUpr(coName)}/${toUpr(div)}. Remove old MR in MR Master if no longer active.</div>`:''}
       ${s['General Notes']||s.notes?`<div style="font-size:12px;color:var(--text2);background:var(--surface2);border-radius:var(--r);padding:8px 11px;margin-bottom:10px;font-style:italic;text-transform:uppercase;letter-spacing:.02em">"${esc(s['General Notes']||s.notes)}"</div>`:''}
-      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Drugs discussed (${drugs_data.length}) — set your decision on each drug</div>
+      ${companyPanel(coName)}
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Drugs discussed (${drugs_data.length}) — set your decision on each drug. Hover or tap a name to rank other companies.</div>
       ${drugs_data.length===0?'<div style="color:var(--text3);font-size:12px;padding:6px 0;font-style:italic">No drugs were discussed in this visit.</div>':''}
       ${drugs_data.map((d,i)=>{
-        const dKey=sKey+'_d'+i; _subStore[dKey]=d;
+        const dKey=sKey+'_d'+i; d._sid=id; d._idx=i; _subStore[dKey]=d;
         const dbDrug=drugs.find(x=>x.brand.toLowerCase()===(d.brand||'').toLowerCase());
+        const sugg=dbDrug?null:didYouMean(d.brand,coName);
+        const grpOf=dbDrug?dbDrug.grp:(toUpr(d.grp||'')||(sugg?sugg.grp:''));
+        const curSt=subStatusFor(id,i,d);
         const mrp=parseFloat(d.mrp)||0,ptr=parseFloat(d.ptr)||0;
         // v7.4: include the scheme, like everywhere else in PharmaCom
         const subLanded=mrp?calcLanded(mrp,ptr,d.sch||'none',parseFloat(d.sv)||0,parseFloat(d.sf)||1):0;
@@ -3624,10 +4194,12 @@ function renderQueue(){
         return`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:7px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:5px;margin-bottom:8px">
             <div>
-              <b style="font-size:14px;text-transform:uppercase;letter-spacing:.02em">${esc(d.brand||'—')}</b>
+              <b style="font-size:14px;text-transform:uppercase;letter-spacing:.02em">${rankPop(esc(d.brand||'—'),grpOf,{brand:d.brand,co:coName,pack:d.pack,mrp:d.mrp,ptr:d.ptr,sch:d.sch,sv:d.sv,sf:d.sf,act:d.act})}</b>${d._fixed?` <span class="badge bb" style="font-size:10px">Fixed</span><span style="font-size:10px;color:var(--text3)"> MR typed: ${esc(d._typed||'')}</span>`:''}
               ${d.gen?`<div style="font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.02em">${esc(d.gen)}${d.pack?' · '+esc(d.pack):''}</div>`:''}
               ${d.ind?`<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.02em">Indication: ${esc(d.ind)}</div>`:''}
-              ${dbDrug?`<div style="font-size:11px;color:var(--accent);margin-top:2px">In Drug Master — Group: ${dbDrug.grp}</div>`:'<div style="font-size:11px;color:var(--amber);margin-top:2px">Not in Drug Master yet</div>'}
+              ${dbDrug?`<div style="font-size:11px;color:var(--accent);margin-top:2px">In Drug Master — Group: ${esc(dbDrug.grp)} · ${stBadge(dbDrug.status)}${dbDrug.inStock?' <span class="badge bg">In stock</span>':''} · now ₹${dbDrug.landed} landed</div>`:'<div style="font-size:11px;color:var(--amber);margin-top:2px">Not in Drug Master yet</div>'}
+              ${sugg?`<div style="font-size:11px;margin-top:3px;background:var(--aml);border-radius:6px;padding:3px 7px;display:inline-block">Did you mean <b>${esc(sugg.brand)}</b>${sugg.co?' ('+esc(sugg.co)+')':''}? <button class="btn btn-xs" onclick="useSuggestion('${id}',${i},'${esc(String(sugg.id))}')">Use this name</button></div>`:''}
+              ${groupLine(grpOf,dbDrug?dbDrug.brand:'')}
             </div>
             <div style="text-align:right;font-size:12px">${mrp?'MRP ₹'+mrp:''}${ptr?' · PTR ₹'+ptr:''}${subLanded?' → landed ₹'+subLanded:''}${ben?` <b style="color:var(--accent)">(${ben}%)</b>`:''}</div>
           </div>
@@ -3640,13 +4212,18 @@ function renderQueue(){
             <button id="dec-promised-${id}-${i}" class="btn btn-xs" onclick="setSubDec('${id}',${i},'promised')">📅 Promised</button>
             <button id="dec-no-${id}-${i}" class="btn btn-xs" onclick="setSubDec('${id}',${i},'no')">✗ No</button>
           </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:12px">Drug Master status:
+            <select id="qst-${id}-${i}" onchange="setSubSt('${id}',${i},this.value)" style="padding:4px 7px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface);color:var(--text)">${stOptions(curSt,'Leave as is')}</select>
+            <span style="color:var(--text3)">${dbDrug?'Saved with the visit. Changes tell the pharmacist.':'Applies once you add it to Drug Master.'}</span></div>
           <div id="dec-pdate-${id}-${i}" style="display:none;margin-bottom:6px">
             <input type="date" id="dec-pdate-val-${id}-${i}" onchange="setSubPdate('${id}',${i},this.value)" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
             <button class="btn btn-xs btn-p" onclick="addDrugFromSubmission(_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'])">${dbDrug?'Update Drug Master':'Add to Drug Master (assign group)'}</button>
             <button class="btn btn-xs" onclick="approveSingleDrug('${id}',_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'],${i})">Add to visit log only</button>
+            <button class="btn btn-xs" onclick="toggleSubEdit('${id}',${i})">✎ Fix details</button>
           </div>
+          ${subEditForm(id,i,d)}
         </div>`;
       }).join('')}
       ${nmos_data.length?`<div style="margin-top:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Non-monetary offers</div>${nmos_data.map(n=>`<span class="badge bp" style="margin-right:4px;margin-bottom:4px">${esc(n.type)}: ${esc((n.desc||'').slice(0,30))}</span>`).join('')}</div>`:''}
@@ -3690,12 +4267,12 @@ function parseNMOs(json){try{return JSON.parse(json);}catch{return[];}}
 function _decOf(v){
   if(v==null)return null;
   if(typeof v==='string')return{dec:v,pdate:''};
-  return{dec:v.dec||'discussed',pdate:v.pdate||''};
+  return{dec:v.dec||'discussed',pdate:v.pdate||'',st:v.st||'',stUser:!!v.stUser};
 }
 function setSubDec(subId,idx,dec){
   if(!subDecisions[subId])subDecisions[subId]={};
   const prev=_decOf(subDecisions[subId][idx])||{pdate:''};
-  subDecisions[subId][idx]={dec,pdate:prev.pdate||''};
+  subDecisions[subId][idx]=Object.assign({},prev,{dec,pdate:prev.pdate||''});
   saveSubDecisions(); // v7: persist so a refresh mid-triage doesn't lose decisions
   ['yes','maybe','promised','no'].forEach(d=>{
     const btn=document.getElementById('dec-'+d+'-'+subId+'-'+idx);
@@ -3708,12 +4285,16 @@ function setSubDec(subId,idx,dec){
   if(btn&&bg){btn.style.background=bg;btn.style.color=color;btn.style.borderColor=border;btn.style.fontWeight='600';}
   const pd=document.getElementById('dec-pdate-'+subId+'-'+idx);
   if(pd)pd.style.display=dec==='promised'?'block':'none';
+  // v7.5: suggest the Drug Master status that goes with this decision (unless he picked one)
+  const sel=document.getElementById('qst-'+subId+'-'+idx);
+  const sd=(_subStore['s_'+subId]?subDrugsOf(_subStore['s_'+subId],subId)[idx]:null);
+  if(sel&&!(subDecisions[subId][idx]||{}).stUser)sel.value=subStatusFor(subId,idx,sd||{});
 }
 // v7.2: called from the promised-date input's onchange
 function setSubPdate(subId,idx,val){
   if(!subDecisions[subId])subDecisions[subId]={};
   const prev=_decOf(subDecisions[subId][idx])||{dec:'promised'};
-  subDecisions[subId][idx]={dec:prev.dec||'promised',pdate:val||''};
+  subDecisions[subId][idx]=Object.assign({},prev,{dec:prev.dec||'promised',pdate:val||''});
   saveSubDecisions();
 }
 function getSubDec(subId,idx){
@@ -3947,7 +4528,7 @@ function approveSubmission(id,s){
 }
 
 function _approveSubmissionCommit(id,s){
-  const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
+  const drugs_data=subDrugsOf(s,id);
   const nmos_data=parseNMOs(s['NMOs JSON']||s.nmos||'[]');
   const mrName=toUpr(s['MR Name']||s.mr||'');
   const coNameRaw=toUpr(s['Company']||s.co||'');
@@ -3964,6 +4545,12 @@ function _approveSubmissionCommit(id,s){
   autoSaveMRProfile(s); // saves master records in CAPS, may hydrate s['Company'] from MR Master
   const mrObj=mrs.find(m=>m.name===mrName)||{};
   undoSnap.prevSuggestedNext=mrObj.suggestedNext||null;
+  // v7.5: Drug Master status from this visit; a change adds a note for the pharmacist
+  const track=newTrack();undoSnap.track=track;const stNoted=new Set();
+  drugs_data.forEach((d,idx)=>{
+    const md=findMasterDrug(d.brand);const st=subStatusFor(id,idx,d);
+    if(md&&st){if(setDrugStatus(md,st,'MR visit: '+mrName,track,subToVisitDrug(d)))stNoted.add(_bkey(md.brand));}
+  });
   const visitDate=s['Visit Date']||s.date||tod();
   const effectiveCo=mrObj.co||toUpr(s['Company']||s.co||'')||coNameRaw;
   const visitId=Date.now();
@@ -3983,7 +4570,7 @@ function _approveSubmissionCommit(id,s){
   // auto PO for "yes" decisions
   drugs_data.forEach((d,idx)=>{
     const{dec}=getSubDec(id,idx);
-    if(dec==='yes'){
+    if(dec==='yes'&&!stNoted.has(_bkey(d.brand))){
       const pid=Date.now()+Math.random();
       undoSnap.poIds.push(pid);
       pos.push({id:pid,brand:toUpr(d.brand),co:effectiveCo,qty:0,pri:'Normal',note:'FROM MR VISIT WITH '+mrName+' ON '+visitDate,status:'pending',createdOn:tod()});
@@ -4010,8 +4597,8 @@ function _approveSubmissionCommit(id,s){
   // the Undo window — nothing reaches the sheet until it passes.
   queueStatusUpdate(id,{action:'approve',by:'admin'},12000);
   saveAll();
-  renderQueue();renderApproved();renderVisits();updDash();renderNMOs();renderPOs();popDrugSelects();
-  toastUndo('Visit saved — '+drugs_data.length+' drug(s) in visit log.',()=>_undoDecision('approve',undoSnap));
+  renderQueue();renderApproved();renderVisits();updDash();renderNMOs();renderPOs();popDrugSelects();renderDrugs();updPharmBadge();
+  toastUndo('Visit saved — '+drugs_data.length+' drug(s) in visit log'+(track.poIds.length?', '+track.poIds.length+' note(s) for the pharmacist':'')+'.',()=>_undoDecision('approve',undoSnap));
 }
 
 // v7.2: shared Undo for Save Visit / Mark Complete / Reject. Removes exactly the
@@ -4024,6 +4611,7 @@ function _undoDecision(kind,snap){
     if(snap.visitId!=null)visits=visits.filter(v=>v.id!==snap.visitId);
     if(snap.nmoIds.length)nmos=nmos.filter(n=>!snap.nmoIds.includes(n.id));
     if(snap.poIds.length)pos=pos.filter(p=>!snap.poIds.includes(p.id));
+    if(snap.track)undoStatusTrack(snap.track);
   }
   // remove the Decision History entry this action created (newest matching sid)
   if(kind==='reject'){
@@ -4109,6 +4697,8 @@ function addDrugFromSubmission(brand,d,s){
   if(mrName)_ensureOpt(document.getElementById('dm-mr'),mrMatch?mrMatch.name:mrName);
   dmCoChanged();dmMrChanged();
   autoLanded();
+  // v7.5: group the MR or he picked, when it is one of his groups
+  if(d.grp){const g=groups.find(x=>sameName(x,d.grp));if(g)_ensureOpt(document.getElementById('dm-grp'),g);}
   _pendingDrugFromSub={brand,d,s};
   // Navigate to Drug Master and scroll to form, highlight group selector
   nav('drugs',document.querySelectorAll('.ni')[3]);
@@ -4423,7 +5013,7 @@ function renderApproved(){
   }
   _dhStore={}; // v7.2: row store for Restore-to-queue (avoids JSON-in-onclick escaping)
   tb.innerHTML=rows.map((s,ri)=>{
-    const drugs_data=parseDrugs(s['Drugs JSON']||s.drugs||'[]');
+    const drugs_data=subDrugsOf(s,String(s['Submission ID']||s.id||''));
     const visitDate=s['Visit Date']||s.date||'';
     const sid=_subId(s);
     // v7.2: show when the sheet hasn't confirmed this decision yet (update queued/retrying)
