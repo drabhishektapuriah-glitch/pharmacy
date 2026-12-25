@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PharmaCom — Pharmacy Purchase Manager v7.5</title>
+<title>PharmaCom — Pharmacy Purchase Manager v7.6</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -197,7 +197,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
   <div class="sb-logo">
     <div class="licon"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></div>
     <div class="lname">PharmaCom</div>
-    <div class="lsub">Purchase Manager v7.5</div>
+    <div class="lsub">Purchase Manager v7.6</div>
   </div>
   <div class="sb-sec">Overview</div>
   <div class="ni active" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span><span class="nbadge" id="nb-rem" style="display:none">0</span></div>
@@ -239,6 +239,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
     <div class="card"><div class="ct">Recent MR Promises</div><div id="d-prom"><p style="color:var(--text3);font-size:13px">No promises yet</p></div></div>
     <div class="card"><div class="ct">Upcoming MR Appointments</div><div id="d-appt"><p style="color:var(--text3);font-size:13px">No appointments logged</p></div></div>
     <div class="card"><div class="ct">MR Submissions Waiting for You</div><div id="d-subs"><p style="color:var(--text3);font-size:13px">Open MR Portal once to check the queue.</p></div></div>
+    <div class="card"><div class="ct">MR visit routine</div><div id="d-routine"></div></div>
   </div>
 </div>
 
@@ -378,13 +379,14 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
           <input class="si" style="width:140px" id="drug-search" placeholder="Search..." oninput="renderDrugs()">
           <select id="fg-grp" onchange="renderDrugs()" style="padding:6px 9px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text)"><option value="">All Groups</option></select>
+          <select id="fg-co" onchange="renderDrugs()" style="padding:6px 9px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text);max-width:180px"><option value="">All companies</option></select>
           <select id="drug-sort" onchange="renderDrugs()" style="padding:6px 9px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:var(--text)">
             <option value="benefit">Sort: Max Benefit%</option><option value="brand">Sort: Brand</option><option value="mrp">Sort: MRP</option>
           </select>
           <button class="btn btn-sm" onclick="exportX(drugsExp(),'drug_master.xlsx')">Export XLSX</button>
         </div>
       </div>
-      <div id="dm-st-tabs" style="margin-bottom:4px"></div><div id="drug-warn"></div>
+      <div id="grp-tools" style="margin-bottom:8px"></div><div id="dm-st-tabs" style="margin-bottom:4px"></div><div id="drug-warn"></div>
       <div class="tw"><table>
         <thead><tr><th>#</th><th>Brand</th><th>Generic</th><th>Group</th><th>Company / MR</th><th>MRP</th><th>Landed ₹</th><th>Benefit%</th><th>Scheme</th><th>Last Visit</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="drug-tb"></tbody>
@@ -989,6 +991,178 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
 var mrFlags = (typeof mrFlags !== 'undefined' && Array.isArray(mrFlags)) ? mrFlags : [];
 let drugs=[], mrs=[], pharmas=[], visits=[], stock=[], sales=[], pos=[], nmos=[], mrReminders=[];
 // =====================================================================
+// v7.6: one group list, merge groups, company filter, status + compare
+// everywhere, MR status / main contact / move company, inline add from
+// the queue, price update on Save Visit, visit routine, duplicate checks
+// =====================================================================
+function _gkey(g){return String(g||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+// every group in use or in the list, one spelling each (the spelling most drugs use wins)
+function allGroups(){
+  const by={};
+  const add=(g,w)=>{g=String(g||'').trim();if(!g)return;const k=_gkey(g);if(!k)return;
+    if(!by[k])by[k]={names:{}};by[k].names[g]=(by[k].names[g]||0)+w;};
+  (groups||[]).forEach(g=>add(g,0.5));drugs.forEach(d=>add(d.grp,1));
+  return Object.values(by).map(o=>Object.entries(o.names).sort((a,b)=>b[1]-a[1])[0][0]).sort((a,b)=>a.localeCompare(b));
+}
+function groupFor(g){const k=_gkey(g);if(!k)return'';return allGroups().find(x=>_gkey(x)===k)||'';}
+// groups that are probably the same (spacing, one letter, one inside the other)
+function _gkey2(g){return String(g||'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w).join('');}
+function similarGroups(g){
+  const k=_gkey(g);if(!k)return[];const k2=_gkey2(g);
+  return allGroups().filter(x=>{const y=_gkey(x);if(!y||y===k)return false;if(_gkey2(x)===k2)return true;
+    if(Math.min(y.length,k.length)>=4&&(y.includes(k)||k.includes(y))&&!/\d/.test(y.replace(k,''))&&!/\d/.test(k.replace(y,'')))return true;
+    return Math.max(y.length,k.length)>=5&&_lev(y,k)<=Math.max(1,Math.floor(Math.min(y.length,k.length)/8));});
+}
+function groupCount(g){return drugs.filter(d=>_gkey(d.grp)===_gkey(g)).length;}
+function renderGroupTools(){
+  const el=document.getElementById('grp-tools');if(!el)return;
+  const all=allGroups();
+  const pairs=[];const seen=new Set();
+  all.forEach(g=>similarGroups(g).forEach(h=>{const key=[g,h].sort().join('|');if(!seen.has(key)){seen.add(key);pairs.push([g,h]);}}));
+  const unused=(groups||[]).filter(g=>!groupCount(g));
+  const opts=all.map(g=>`<option value="${esc(g)}">${esc(g)} (${groupCount(g)})</option>`).join('');
+  el.innerHTML=`<details ${pairs.length?'open':''}><summary style="cursor:pointer;font-weight:600;font-size:13px">Drug groups: ${all.length}${pairs.length?` · <span style="color:var(--amber)">${pairs.length} look like duplicates</span>`:''}${unused.length?` · ${unused.length} unused`:''}</summary>
+    ${pairs.length?`<div style="margin:8px 0;font-size:12px">${pairs.map(([a,b])=>`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><b>${esc(a)}</b> (${groupCount(a)}) and <b>${esc(b)}</b> (${groupCount(b)}) <button class="btn btn-xs" onclick="mergeGroups(decodeURIComponent('${encodeURIComponent(b)}'),decodeURIComponent('${encodeURIComponent(a)}'))">Keep ${esc(a)}</button><button class="btn btn-xs" onclick="mergeGroups(decodeURIComponent('${encodeURIComponent(a)}'),decodeURIComponent('${encodeURIComponent(b)}'))">Keep ${esc(b)}</button></div>`).join('')}</div>`:''}
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px">Move every drug from
+      <select id="gm-from" style="padding:4px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px">${opts}</select> into
+      <select id="gm-into" style="padding:4px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px">${opts}</select>
+      <button class="btn btn-xs btn-p" onclick="mergeGroups(document.getElementById('gm-from').value,document.getElementById('gm-into').value)">Merge</button>
+      ${unused.length?`<button class="btn btn-xs" onclick="removeUnusedGroups()">Remove ${unused.length} unused</button>`:''}</div></details>`;
+}
+function mergeGroups(from,into){
+  if(!from||!into||_gkey(from)===_gkey(into)&&from===into){toast('Pick two different groups','e');return;}
+  const n=groupCount(from);
+  if(!confirm('Move '+n+' drug(s) from "'+from+'" into "'+into+'"?'))return;
+  drugs.forEach(d=>{if(_gkey(d.grp)===_gkey(from))d.grp=into;});
+  groups=(groups||[]).filter(g=>_gkey(g)!==_gkey(from));
+  if(!groups.some(g=>_gkey(g)===_gkey(into)))groups.push(into);
+  saveAll();populateGroupSelects();renderDrugs();toast(n+' drug(s) moved to '+into);
+}
+function removeUnusedGroups(){
+  const unused=(groups||[]).filter(g=>!groupCount(g));
+  if(!confirm('Remove '+unused.length+' groups that no drug uses?\n'+unused.join(', ')))return;
+  groups=groups.filter(g=>groupCount(g));saveAll();populateGroupSelects();renderDrugs();toast('Removed '+unused.length+' unused groups');
+}
+// company filter for Drug Master
+var _dmCo='';
+function companyOptions(){
+  const by={};drugs.forEach(d=>{const k=coKey(d.co);if(k&&!by[k])by[k]=d.co;});
+  return Object.entries(by).sort((a,b)=>a[1].localeCompare(b[1]));
+}
+function fillCoFilter(){
+  const el=document.getElementById('fg-co');if(!el)return;
+  const v=el.value;el.innerHTML='<option value="">All companies</option>'+companyOptions().map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');el.value=v;
+}
+function dmCoOk(d){const v=document.getElementById('fg-co')?.value||'';return!v||coKey(d.co)===v;}
+// compare button (same drug group, all companies, ranked)
+function compareBtn(d){return d&&d.grp?`<button class="btn btn-xs" onclick="showCompare(${JSON.stringify(String(d.grp)).replace(/"/g,'&quot;')})">Compare</button>`:'';}
+function showCompare(grp){showDupeModal({title:'Same drug, other companies',body:rankHTML(grp,null),buttons:[{label:'Close',cls:'btn-p',action:()=>{}}]});}
+
+// ---------- MR status, main contact, edit, move company ----------
+var MR_ST={active:'Active',left:'Left job',moved:'Moved company'};
+function mrActive(m){return!m.status||m.status==='active';}
+function mrByName(n){return mrs.find(m=>sameName(m.name,n)&&mrActive(m))||mrs.find(m=>sameName(m.name,n))||null;}
+function setMRStatus(id,st){
+  const m=mrs.find(x=>String(x.id)===String(id));if(!m)return;
+  if(st==='moved'){moveMR(id);renderMRs();return;}
+  m.status=st;m.statusOn=tod();if(st!=='active')m.main=false;
+  saveAll();renderMRs();popMRSelects();renderMRFlags();
+  toast(m.name+': '+MR_ST[st]+(st==='left'?'. Pause this MR on the booking page too, so they can\'t book.':''));
+}
+function toggleMain(id){
+  const m=mrs.find(x=>String(x.id)===String(id));if(!m)return;
+  const on=!m.main;
+  if(on)mrs.forEach(x=>{if(x!==m&&sameCo(x.co,m.co)&&_gkey(x.div)===_gkey(m.div))x.main=false;});
+  m.main=on;saveAll();renderMRs();
+}
+function editMR(id){
+  const m=mrs.find(x=>String(x.id)===String(id));if(!m)return;
+  const inp=(k,l,v)=>`<div class="fgroup" style="margin-bottom:6px"><label>${l}</label><input id="em-${k}" value="${esc(v||'')}"></div>`;
+  showDupeModal({title:'Edit MR',body:inp('name','Name',m.name)+inp('co','Company',m.co)+inp('div','Division',m.div)+inp('mob','Mobile',m.mob)+inp('email','Email',m.email)+inp('terr','Territory',m.terr),
+    buttons:[{label:'Save',cls:'btn-p',action:()=>{
+      const g=k=>document.getElementById('em-'+k).value.trim();
+      const name=toUpr(g('name'));if(!name){toast('Name is needed','e');return;}
+      const old=m.name;m.name=name;m.co=toUpr(g('co'));m.div=toUpr(g('div'));m.mob=g('mob');m.email=g('email');m.terr=toUpr(g('terr'));
+      if(old!==name){visits.forEach(v=>{if(sameName(v.mr,old))v.mr=name;});drugs.forEach(d=>{if(sameName(d.mr,old))d.mr=name;});mrReminders.forEach(r=>{if(sameName(r.mr,old))r.mr=name;});nmos.forEach(n=>{if(sameName(n.mr,old))n.mr=name;});}
+      saveAll();renderMRs();popMRSelects();renderDrugs();toast('MR saved');}},{label:'Cancel',cls:''}]});
+}
+function moveMR(id){
+  const m=mrs.find(x=>String(x.id)===String(id));if(!m)return;
+  const dl=pharmas.map(p=>`<option value="${esc(p.name)}">`).join('');
+  showDupeModal({title:'Moved to another company',body:`<div style="font-size:12px;color:var(--text2);margin-bottom:8px">${esc(m.name)} stays on record for ${esc(m.co||'the old company')} with the past visits. A new entry starts for the new company.</div>
+    <div class="fgroup" style="margin-bottom:6px"><label>New company</label><input id="mv-co" list="mv-cos">${'<datalist id="mv-cos">'+dl+'</datalist>'}</div>
+    <div class="fgroup"><label>Division</label><input id="mv-div"></div>`,
+    buttons:[{label:'Save',cls:'btn-p',action:()=>{
+      const co=toUpr(document.getElementById('mv-co').value.trim());if(!co){toast('Enter the new company','e');return;}
+      m.status='moved';m.statusOn=tod();m.movedTo=co;m.main=false;
+      mrs.unshift({id:Date.now(),name:m.name,co,div:toUpr(document.getElementById('mv-div').value.trim()),mob:m.mob,email:m.email,terr:m.terr,status:'active',movedFrom:m.co});
+      if(!pharmas.some(p=>sameCo(p.name,co)))pharmas.push({id:Date.now()+1,name:co,status:'active'});
+      saveAll();renderMRs();popMRSelects();renderPharmas();renderMRFlags();toast(m.name+' now with '+co);}},{label:'Cancel',cls:''}]});
+}
+
+// ---------- approval queue: add a new drug without leaving the queue ----------
+function quickAddForm(id,i,d,coName,grpGuess){
+  const opts=allGroups().map(g=>`<option value="${esc(g)}" ${_gkey(g)===_gkey(grpGuess)?'selected':''}>${esc(g)}</option>`).join('');
+  return`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px">Add to Drug Master in group
+    <select id="qa-grp-${id}-${i}" style="padding:4px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;max-width:200px"><option value="">Pick group</option>${opts}<option value="__new__">+ New group…</option></select>
+    <button class="btn btn-xs btn-p" onclick="quickAddDrug('${id}',${i})">Add here</button></div>`;
+}
+function quickAddDrug(id,i){
+  const s=_subStore['s_'+id];if(!s)return;
+  const d=subDrugsOf(s,id)[i];if(!d)return;
+  let grp=document.getElementById('qa-grp-'+id+'-'+i)?.value||'';
+  if(grp==='__new__'){
+    const typed=(prompt('Name of the new drug group (for example DYDROGESTERONE 10):')||'').trim();if(!typed)return;
+    const same=groupFor(typed);const sim=similarGroups(typed);
+    if(same)grp=same;
+    else if(sim.length&&confirm('"'+typed+'" looks like the group "'+sim[0]+'". Use "'+sim[0]+'" instead?'))grp=sim[0];
+    else{grp=toUpr(typed);groups.push(grp);}
+  }
+  if(!grp){toast('Pick a group first','e');return;}
+  const brand=toUpr(d.brand||'');if(!brand){toast('Brand name is missing','e');return;}
+  if(findMasterDrug(brand)){toast(brand+' is already in Drug Master','i');renderQueue();return;}
+  const vd=subToVisitDrug(d);
+  const coRaw=toUpr(s['Company']||s.co||'');const pm=pharmas.find(p=>sameCo(p.name,coRaw));
+  const mrName=toUpr(s['MR Name']||s.mr||'');
+  const nd={id:Date.now(),brand,gen:toUpr(d.gen||''),grp,co:pm?pm.name:coRaw,mr:mrName,pack:toUpr(d.pack||''),mrp:vd.mrp,ptr:vd.ptr,sch:vd.sch,sv:vd.sv,sf:vd.sf,act:vd.act,landed:vd.landed,ben:vd.ben,notes:'',inStock:false,addedOn:tod(),status:''};
+  drugs.push(nd);
+  const st=subStatusFor(id,i,{brand});
+  const msg=st?setDrugStatus(nd,st,'MR visit: '+mrName,null,vd):'';
+  saveAll();populateGroupSelects();popDrugSelects();renderDrugs();renderQueue();updPharmBadge();
+  toast('Added to Drug Master: '+brand+(msg?'. Pharmacist note added.':''));
+}
+// ---------- Save Visit: Drug Master prices from this visit ----------
+function updatePricesFromVisit(drugsData,id,track){
+  let n=0;
+  drugsData.forEach((d,idx)=>{
+    const md=findMasterDrug(d.brand);if(!md)return;
+    const box=document.getElementById('upd-'+id+'-'+idx);if(box&&!box.checked)return;
+    const dec=getSubDec(id,idx).dec;const st=subStatusFor(id,idx,d);
+    if(!(dec==='yes'||st==='active'||st==='planned'))return;
+    const vd=subToVisitDrug(d);if(!(vd.mrp>0)||!(vd.landed>0))return;
+    if(track)(track.prices=track.prices||[]).push({id:md.id,mrp:md.mrp,ptr:md.ptr,sch:md.sch,sv:md.sv,sf:md.sf,act:md.act,landed:md.landed,ben:md.ben});
+    md.mrp=vd.mrp;if(vd.ptr>0)md.ptr=vd.ptr;md.sch=vd.sch;md.sv=vd.sv;md.sf=vd.sf;md.act=vd.act;md.landed=vd.landed;md.ben=vd.ben;md.priceOn=tod();
+    n++;
+  });
+  return n;
+}
+function undoPriceTrack(t){
+  ((t&&t.prices)||[]).forEach(p=>{const d=drugs.find(x=>String(x.id)===String(p.id));if(d)Object.assign(d,{mrp:p.mrp,ptr:p.ptr,sch:p.sch,sv:p.sv,sf:p.sf,act:p.act,landed:p.landed,ben:p.ben});});
+}
+function fromBooking(s){return /^Booked slot/i.test(String(s['General Notes']||s.notes||''));}
+// ---------- the visit routine (dashboard) ----------
+function renderRoutine(){
+  const el=document.getElementById('d-routine');if(!el)return;
+  let q=0;try{q=submissions.length;}catch(e){}
+  const notes=openStatusNotes().length;
+  el.innerHTML=`<ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+    <li><b>Before:</b> the MR books a slot and enters their drugs, prices, schemes and benefits on the booking page. Check the card that morning; tap a drug name to compare companies. <button class="btn btn-xs" onclick="nav('bookings',null)">Open bookings</button></li>
+    <li><b>During:</b> correct prices or benefits on the booking card, then press Mark visited.</li>
+    <li><b>After:</b> in the approval queue fix names, set each decision and status, and press Save Visit. Prices of the drugs you accept go into Drug Master. <button class="btn btn-xs" onclick="openQueue()">Open queue${q?' ('+q+')':''}</button></li>
+    <li><b>Then:</b> send the pharmacist's buy or stop notes. <button class="btn btn-xs" onclick="nav('pharmacist',null)">Pharmacist notes${notes?' ('+notes+')':''}</button></li></ol>`;
+}
+
+// =====================================================================
 // v7.5: drug status, pharmacist alerts, queue fixes, company view,
 //       stock import and the monthly price check
 // =====================================================================
@@ -1034,7 +1208,7 @@ function pharmacistMsg(d0,old,st,via){
   if(st==='discussion')return(old==='active'||old==='planned')?`HOLD: don't order more ${d.brand}${co} until the doctor decides.`:'';
   if(st==='discontinued'){
     if(!old)return'';
-    const alt=drugs.filter(x=>x!==d0&&x.grp&&x.grp===d.grp&&(normStatus(x.status)==='active'||normStatus(x.status)==='planned')).sort((a,b)=>(a.landed||0)-(b.landed||0))[0];
+    const alt=drugs.filter(x=>x!==d0&&x.grp&&_gkey(x.grp)===_gkey(d.grp)&&(normStatus(x.status)==='active'||normStatus(x.status)==='planned')).sort((a,b)=>(a.landed||0)-(b.landed||0))[0];
     return`STOP buying ${d.brand}${co}. Use up the current stock.`+(alt?` Use ${alt.brand}${alt.co?' ('+alt.co+')':''} instead, at ${_schTxt(alt)}.`:'');
   }
   return'';
@@ -1145,6 +1319,7 @@ function saveSubEdit(id,i){
   const fix={brand:toUpr(_qv(p+'brand')),gen:toUpr(_qv(p+'gen')),pack:toUpr(_qv(p+'pack')),grp:toUpr(_qv(p+'grp')),
     mrp:parseFloat(_qv(p+'mrp'))||0,ptr:parseFloat(_qv(p+'ptr'))||0,sch:_qv(p+'sch')||'none',sv:parseFloat(_qv(p+'sv'))||0,sf:parseFloat(_qv(p+'sf'))||1,act:toUpr(_qv(p+'act'))};
   if(!fix.brand){toast('Brand name is needed','e');return;}
+  if(fix.grp){const g=groupFor(fix.grp);const sim=g?[]:similarGroups(fix.grp);fix.grp=g||(sim.length&&confirm('"'+fix.grp+'" looks like the group "'+sim[0]+'". Use "'+sim[0]+'"?')?sim[0]:fix.grp);}
   const prob=schemeProblem(fix.mrp,fix.ptr,fix.sch,fix.sv,fix.sf);if(prob){toast(prob,'e');return;}
   if(!_subEdits[id])_subEdits[id]={};
   _subEdits[id][i]=fix;saveSubEdits();renderQueue();toast('Fixed: '+fix.brand+'. Saved with the visit when you press Save Visit.');
@@ -1190,7 +1365,7 @@ function setSubSt(id,idx,val){
 // "what you already buy" lines for the queue and visit screens
 function groupLine(grp,exceptBrand){
   if(!grp)return'';
-  const g=drugs.filter(x=>x.grp===grp&&!sameBrand(x.brand,exceptBrand));
+  const g=drugs.filter(x=>_gkey(x.grp)===_gkey(grp)&&!sameBrand(x.brand,exceptBrand));
   if(!g.length)return`<div style="font-size:11px;color:var(--text3);margin-top:2px">No other brand of ${esc(grp)} in Drug Master.</div>`;
   const use=g.filter(inUse);
   const low=g.slice().sort((a,b)=>(a.landed||9e9)-(b.landed||9e9))[0];
@@ -1243,7 +1418,12 @@ function stockRowsLoaded(rows,fname){
   document.getElementById('stk-map').innerHTML=`<div style="font-size:12px;margin:8px 0"><b>${esc(fname||'File')}</b>: ${rows.length-h-1} rows. Check the columns, then press Check matches.</div>
     <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;max-width:520px;font-size:13px">${f.map(([id,l])=>`<div>${l}</div><select id="${id}" style="padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">${opts}</select>`).join('')}</div>
     <div class="fa" style="margin-top:10px"><button class="btn btn-p btn-sm" onclick="stockPreview()">Check matches</button></div>`;
-  f.forEach(([id,,c])=>{let g=guessCol(head,c);if(id==='stk-c-qty'&&g===''){g='';}if(g!==''&&!(id!=='stk-c-name'&&String(g)===String(guessCol(head,STK_NAME))))document.getElementById(id).value=g;});
+  // specific columns first, so a general word ("unit", "stock") can't take a column that is plainly another one
+  const used=new Set();const nameCol=guessCol(head,STK_NAME);if(nameCol!=='')used.add(String(nameCol));
+  const order=['stk-c-name','stk-c-gen','stk-c-sold','stk-c-sch','stk-c-sup','stk-c-qty','stk-c-mrp','stk-c-rate','stk-c-co','stk-c-pack'];
+  order.forEach(id=>{const fd=f.find(x=>x[0]===id);if(!fd)return;
+    let g=id==='stk-c-name'?nameCol:guessCol(head.map((h,i)=>used.has(String(i))?'':h),fd[2]);
+    if(g!==''){document.getElementById(id).value=g;used.add(String(g));}});
   document.getElementById('stk-prev').innerHTML='';
 }
 function _cell(r,id){const v=document.getElementById(id)?.value;return v===''||v==null?'':r[+v];}
@@ -1351,9 +1531,9 @@ function monthlyData(){
   const offers=recentOffers();
   const cost=d=>{const o=offers[String(d.id)];const l=(o&&o.landed<d.landed)?o.landed:d.landed;return{l,offer:(o&&o.landed<d.landed)?o:null};};
   const cheaper=[];
-  const grpNames=[...new Set(drugs.map(d=>d.grp).filter(Boolean))];
+  const grpNames=[...new Set(drugs.map(d=>groupFor(d.grp)).filter(Boolean))];
   grpNames.forEach(g=>{
-    const all=drugs.filter(d=>d.grp===g);
+    const all=drugs.filter(d=>_gkey(d.grp)===_gkey(g));
     all.filter(inUse).forEach(u=>{
       const cu=cost(u),uu=packUnits(u.pack);
       all.forEach(c=>{
@@ -1378,11 +1558,11 @@ function monthlyData(){
   const per={};const top=cheaper.filter(r=>{const k=String(r.use.id);per[k]=(per[k]||0)+1;return per[k]<=4;});
   // companies
   const use=drugs.filter(inUse);const cos={};
-  use.forEach(d=>{const k=coKey(d.co)||'(no company)';if(!cos[k])cos[k]={name:d.co||'(no company)',drugs:[],grps:new Set(),rev:0};cos[k].drugs.push(d);cos[k].grps.add(d.grp);
+  use.forEach(d=>{const k=coKey(d.co)||'(no company)';if(!cos[k])cos[k]={name:d.co||'(no company)',drugs:[],grps:new Set(),rev:0};cos[k].drugs.push(d);cos[k].grps.add(groupFor(d.grp)||d.grp);
     const sl=sales.filter(s=>sameBrand(s.brand,d.brand));if(sl.length)cos[k].rev+=sl.reduce((a,s)=>a+s.revenue,0)/sl.length;});
   const totRev=Object.values(cos).reduce((a,c)=>a+c.rev,0);
   const companies=Object.values(cos).map(c=>({name:c.name,n:c.drugs.length,share:use.length?Math.round(c.drugs.length/use.length*100):0,revShare:totRev?Math.round(c.rev/totRev*100):0,grps:[...c.grps],
-    others:[...c.grps].filter(g=>drugs.some(x=>x.grp===g&&!sameCo(x.co,c.name)&&normStatus(x.status)!=='discontinued'))})).sort((a,b)=>b.n-a.n);
+    others:[...c.grps].filter(g=>drugs.some(x=>_gkey(x.grp)===_gkey(g)&&!sameCo(x.co,c.name)&&normStatus(x.status)!=='discontinued'))})).sort((a,b)=>b.n-a.n);
   const month=tod().slice(0,7);
   const changed=drugs.filter(d=>dk(d.statusOn).slice(0,7)===month);
   return{cheaper:top,companies,useCount:use.length,changed,offersUsed:Object.keys(offers).length,stockChecked:localStorage.getItem('pc_stock_checked')||''};
@@ -1420,7 +1600,7 @@ function monthlyExp(){
 function rankedGroup(grp,offer){
   if(!grp)return[];
   const offers=recentOffers();
-  const rows=drugs.filter(d=>d.grp===grp).map(d=>{const o=offers[String(d.id)];const better=o&&o.landed<d.landed;
+  const rows=drugs.filter(d=>_gkey(d.grp)===_gkey(grp)).map(d=>{const o=offers[String(d.id)];const better=o&&o.landed<d.landed;
     return{brand:d.brand,co:d.co,pack:d.pack,mrp:d.mrp,landed:better?o.landed:d.landed,sch:better?schLabel(o):schLabel(d),ben:d.ben,status:d.status,inStock:d.inStock,from:better?'MR offer '+fmtDate(o.date):'Drug Master'};});
   if(offer&&offer.brand){
     const L=calcLanded(offer.mrp,offer.ptr,offer.sch||'none',offer.sv,offer.sf||1);
@@ -2316,7 +2496,7 @@ setTimeout(()=>{try{if(gsURL)fetchSubmissions(true);}catch{}},4000);
     try{mk('dl-mrs',mrs.map(m=>m.name));}catch(e){}
     try{mk('dl-brands',drugs.map(d=>d.brand));}catch(e){}
     try{mk('dl-generics',drugs.map(d=>d.gen));}catch(e){}
-    try{mk('dl-groups-q',groups);}catch(e){}
+    try{mk('dl-groups-q',allGroups());}catch(e){}
   };
 })();
 enhanceAllSelects();
@@ -2610,7 +2790,9 @@ function addGroup(){
   const n=document.getElementById('new-grp-name').value.trim();
   if(!n){toast('Enter group name','e');return;}
   // v6: floating panel if group already exists (case-insensitive)
-  const existing=groups.find(g=>g.toLowerCase()===n.toLowerCase());
+  const existing=groupFor(n)||null;
+  const sim=existing?[]:similarGroups(n);
+  if(sim.length&&!confirm('"'+n+'" looks like the group "'+sim.join('", "')+'". Add it as a new group anyway?'))return;
   if(existing){
     showDupeModal({
       title:'Drug group already exists',
@@ -2629,7 +2811,7 @@ function addGroup(){
   closeMo('grp-modal');
 }
 function populateGroupSelects(){
-  const sortedGroups=[...groups].sort((a,b)=>a.localeCompare(b));
+  const sortedGroups=allGroups(); // v7.6: every group drugs use, one spelling each
   const opts=sortedGroups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
   ['dm-grp','fg-grp','pn-grp','rep-grp'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
@@ -2638,6 +2820,7 @@ function populateGroupSelects(){
     else el.innerHTML='<option value="">Select group</option>'+opts;
     el.value=v;
   });
+  try{renderGroupTools();fillCoFilter();}catch(e){}
 }
 
 // =========== PHARMA ===========
@@ -2793,18 +2976,20 @@ function renderMRs(){
       }
     }
     return`<tr>
-      <td><b>${m.name}</b>${recorded||booked?`<div style="margin-top:2px">${recorded?'<span class="badge bg" style="font-size:9px;padding:1px 5px;margin-right:3px">DATA RECORDED</span>':''}${booked?'<span class="badge bb" style="font-size:9px;padding:1px 5px">APPT BOOKED</span>':''}</div>`:''}${drugHit}</td>
+      <td style="${mrActive(m)?'':'opacity:.55'}"><b>${esc(m.name)}</b>${m.main?' <span class="badge bg" style="font-size:9px">MAIN</span>':''}${m.status==='moved'?`<div style="font-size:10px;color:var(--text3)">Moved to ${esc(m.movedTo||'')} on ${fmtDate(m.statusOn)}</div>`:m.status==='left'?`<div style="font-size:10px;color:var(--text3)">Left job ${fmtDate(m.statusOn)}</div>`:''}${m.movedFrom?`<div style="font-size:10px;color:var(--text3)">Earlier with ${esc(m.movedFrom)}</div>`:''}${recorded||booked?`<div style="margin-top:2px">${recorded?'<span class="badge bg" style="font-size:9px;padding:1px 5px;margin-right:3px">DATA RECORDED</span>':''}${booked?'<span class="badge bb" style="font-size:9px;padding:1px 5px">APPT BOOKED</span>':''}</div>`:''}${drugHit}</td>
       <td>${m.co||'—'}</td><td>${m.div||'—'}</td><td>${m.mob||'—'}</td>
       <td>${lastVisit?`<span class="badge ${isToday?'bg':'bgr'}">${isToday?'Today':fmtDate(lastVisit.date)}</span>`:'<span style="color:var(--text3);font-size:12px">No visits</span>'}</td>
       <td>${nextDate?`<span class="badge ba">${fmtDate(nextDate)}</span>`:'—'}</td>
-      <td><button class="btn btn-xs btn-d" onclick="delMR(${m.id})">Del</button></td>
+      <td style="white-space:nowrap"><select onchange="setMRStatus('${esc(String(m.id))}',this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px">${Object.entries(MR_ST).map(([k,l])=>`<option value="${k}" ${(m.status||'active')===k?'selected':''}>${l}</option>`).join('')}</select>
+        <label style="font-size:11px;margin-left:4px"><input type="checkbox" ${m.main?'checked':''} ${mrActive(m)?'':'disabled'} onchange="toggleMain('${esc(String(m.id))}')"> Main contact</label>
+        <button class="btn btn-xs" onclick="editMR('${esc(String(m.id))}')">Edit</button> <button class="btn btn-xs btn-d" onclick="delMR(${m.id})">Del</button></td>
     </tr>`;
   }).join('')||`<tr><td colspan="7" style="text-align:center;color:var(--text3);font-size:13px;padding:14px">${q?'No MRs match "'+esc(q)+'"':'No MRs added yet'}</td></tr>`;
 }
 function delMR(id){if(!confirm('Delete?'))return;mrs=mrs.filter(m=>m.id!==id);renderMRs();popMRSelects();saveAll();}
 function prefillMRco(){
   const n=document.getElementById('v-mr').value;
-  const m=mrs.find(x=>x.name===n)||{};
+  const m=mrByName(n)||{};
   document.getElementById('v-co').value=m.co||'';
   document.getElementById('v-div').value=m.div||'';
 
@@ -3067,7 +3252,7 @@ function renderDrugs(){
   const sort=document.getElementById('drug-sort').value;
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
   const today=tod();
-  let list=drugs.filter(d=>dmStatusOk(d)&&(!gf||d.grp===gf)&&(!q||(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)));
+  let list=drugs.filter(d=>dmStatusOk(d)&&dmCoOk(d)&&(!gf||_gkey(d.grp)===_gkey(gf))&&(!q||(d.brand||'').toLowerCase().includes(q)||(d.gen||'').toLowerCase().includes(q)||(d.co||'').toLowerCase().includes(q)||(d.mr||'').toLowerCase().includes(q)));
   if(sort==='benefit')list.sort((a,b)=>b.ben-a.ben);
   else if(sort==='brand')list.sort((a,b)=>a.brand.localeCompare(b.brand));
   else if(sort==='mrp')list.sort((a,b)=>b.mrp-a.mrp);
@@ -3092,11 +3277,11 @@ function renderDrugs(){
       <td style="font-size:12px">${lastDV?`<span class="badge ${dvIsToday?'bg':'bgr'}" style="display:block;margin-bottom:2px">${dvIsToday?'Today':fmtDate(lastDV.date)}</span><span style="font-size:11px;color:var(--text3)">${lastDV.mr||''}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
       <td>${d.inStock?'<span class="badge bg">Yes</span>':'<span class="badge bgr">No</span>'}</td>
       <td><select onchange="changeDrugStatus('${esc(String(d.id))}',this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface);color:var(--text)">${stOptions(d.status)}</select>${d.statusOn?`<div style="font-size:10px;color:var(--text3)">${fmtDate(d.statusOn)}</div>`:''}</td>
-      <td style="white-space:nowrap"><button class="btn btn-xs" onclick="editDrug(${d.id})">Edit</button> <button class="btn btn-xs btn-d" onclick="delDrug(${d.id})">Del</button></td>
+      <td style="white-space:nowrap">${compareBtn(d)} <button class="btn btn-xs" onclick="editDrug(${d.id})">Edit</button> <button class="btn btn-xs btn-d" onclick="delDrug(${d.id})">Del</button></td>
     </tr>`;
   }).join('');
   document.getElementById('m-drugs').textContent=drugs.length;
-  renderDmStatusTabs();
+  renderDmStatusTabs();try{renderGroupTools();fillCoFilter();}catch(e){}
   // v7.4: drugs with no company never show up for that company's MR, so list them
   const noCo=drugs.filter(d=>!String(d.co||'').trim());
   const w=document.getElementById('drug-warn');
@@ -3313,6 +3498,9 @@ function logVisit(){
   const mr=document.getElementById('v-mr').value;
   const date=document.getElementById('v-date').value;
   if(!mr||!date){toast('MR & date required','e');return;}
+  // v7.6: the same visit saved twice (booking queue + Log Visit)
+  if(visits.some(v=>sameName(v.mr,mr)&&dk(v.date)===dk(date))&&!confirm('A visit for '+mr+' on '+fmtDate(date)+' is already saved. Save another one?'))return;
+  try{if(submissions.some(s=>sameName(s['MR Name']||s.mr,mr))&&!confirm(mr+' has a visit waiting in the approval queue. Press OK to save here anyway, or Cancel to open the queue.')){openQueue();return;}}catch(e){}
   const visitDrugsData=collectVisitDrugs();
   for(const vd of visitDrugsData){const p=schemeProblem(vd.mrp,vd.ptr,vd.sch,vd.sv,vd.sf);if(p){toast(vd.brand+': '+p,'e');return;}}
   // drugs are NOT compulsory — visit can be logged without drugs (e.g. courtesy meeting)
@@ -3713,7 +3901,8 @@ function renderPharmNotes(){
           <div style="font-size:12px;color:var(--text2);margin-top:2px">${d.gen||''} ${d.gen&&d.pack?'·':''} ${d.pack||''}</div>
         </div>
         <div style="text-align:right">
-          <span class="badge bb" style="margin-bottom:3px">${d.grp}</span> ${stBadge(d.status)}
+          <span class="badge bb" style="margin-bottom:3px">${esc(d.grp)}</span>
+          <select onchange="changeDrugStatus('${esc(String(d.id))}',this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface);color:var(--text)">${stOptions(d.status)}</select> ${compareBtn(d)}
           <div style="font-size:12px;color:var(--text2)">${d.co||'—'} ${d.mr?'| MR: '+d.mr:''}</div>
         </div>
       </div>
@@ -3738,7 +3927,7 @@ function genReport(){
   const onlyStock=document.getElementById('rep-stock')?.checked||false;
   const nobl=document.getElementById('rep-nobl')?.checked||false;
   const bl=pharmas.filter(p=>p.status==='blacklisted').map(p=>p.name);
-  let list=drugs.filter(d=>(!gf||d.grp===gf)&&(!onlyStock||d.inStock)&&(!nobl||!bl.includes(d.co)));
+  let list=drugs.filter(d=>(!gf||_gkey(d.grp)===_gkey(gf))&&(!onlyStock||d.inStock)&&(!nobl||!bl.includes(d.co)));
   const grps={};list.forEach(d=>{if(!grps[d.grp])grps[d.grp]=[];grps[d.grp].push(d);});
   let html='';
   Object.keys(grps).sort().forEach(grp=>{
@@ -3772,7 +3961,7 @@ function genReport(){
 
 // =========== DASHBOARD ===========
 function updDash(){
-  try{updPharmBadge();}catch(e){}
+  try{updPharmBadge();renderRoutine();}catch(e){}
   document.getElementById('m-drugs').textContent=drugs.length;
   document.getElementById('m-pharma').textContent=pharmas.filter(p=>p.status==='active').length;
   const today=tod();
@@ -3845,9 +4034,11 @@ function popPharmaSelects(){
   if(window.refreshDatalists)refreshDatalists();
 }
 function popMRSelects(){
-  const opts=mrs.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(m=>`<option value="${esc(m.name)}">${esc(m.name)}${m.co?' — '+esc(m.co):''}</option>`).join('');
+  const mk=list=>list.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(m=>`<option value="${esc(m.name)}">${esc(m.name)}${m.co?' — '+esc(m.co):''}${mrActive(m)?'':' ('+MR_ST[m.status]+')'}</option>`).join('');
+  const allOpts=mk(mrs),actOpts=mk(mrs.filter(mrActive));
   ['dm-mr','v-mr','rem-mr','vmr-sel','vhist-mr-filter','qr-mr-sel'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
+    const opts=(id==='vmr-sel'||id==='vhist-mr-filter')?allOpts:actOpts;
     const v=el.value;
     el.innerHTML=(id==='vhist-mr-filter'?'<option value="">All MRs</option>':'<option value="">Select MR</option>')+opts;
     el.value=v;
@@ -4146,7 +4337,7 @@ function renderQueue(){
     const terr=s['Territory']||s.terr||'';
     const visitDate=s['Visit Date']||s.date||'';
     const nextDate=s['Next Visit']||s.next||'';
-    const dupeAlert=mrs.filter(m=>m.co===toUpr(coName)&&m.div===toUpr(div)&&m.name!==toUpr(mrName));
+    const dupeAlert=mrs.filter(m=>mrActive(m)&&m.co===toUpr(coName)&&m.div===toUpr(div)&&m.name!==toUpr(mrName));
     const subDay=dk(s['Timestamp']||s.submitted||'');
     const waitDays=subDay?-daysFromToday(subDay):0;
     // Off-appointment-date check: compare submitted visit date vs MR's previously booked next-appt
@@ -4219,10 +4410,11 @@ function renderQueue(){
             <input type="date" id="dec-pdate-val-${id}-${i}" onchange="setSubPdate('${id}',${i},this.value)" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-            <button class="btn btn-xs btn-p" onclick="addDrugFromSubmission(_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'])">${dbDrug?'Update Drug Master':'Add to Drug Master (assign group)'}</button>
+            ${dbDrug?`<label style="display:flex;gap:5px;align-items:center;font-size:12px"><input type="checkbox" id="upd-${id}-${i}" checked> Update Drug Master price on Save Visit, if you accept it</label>`:`<button class="btn btn-xs" onclick="addDrugFromSubmission(_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'])">Full Drug Master form</button>`}
             <button class="btn btn-xs" onclick="approveSingleDrug('${id}',_subStore['${dKey}'].brand||'',_subStore['${dKey}'],_subStore['${sKey}'],${i})">Add to visit log only</button>
             <button class="btn btn-xs" onclick="toggleSubEdit('${id}',${i})">✎ Fix details</button>
           </div>
+          ${dbDrug?'':quickAddForm(id,i,d,coName,grpOf)}
           ${subEditForm(id,i,d)}
         </div>`;
       }).join('')}
@@ -4517,7 +4709,8 @@ function approveSubmission(id,s){
   }
   // Pre-flight 2: prompt for Next Appointment if missing
   const nextDate=String(s['Next Visit']||s.next||'').trim();
-  if(!nextDate){
+  // v7.6: a visit from the booking page carries the MR's real next booking (or none yet)
+  if(!nextDate&&!fromBooking(s)){
     _promptForNextAppt('', chosen=>{
       if(chosen)s['Next Visit']=chosen;
       _approveSubmissionCommit(id,s);
@@ -4551,6 +4744,7 @@ function _approveSubmissionCommit(id,s){
     const md=findMasterDrug(d.brand);const st=subStatusFor(id,idx,d);
     if(md&&st){if(setDrugStatus(md,st,'MR visit: '+mrName,track,subToVisitDrug(d)))stNoted.add(_bkey(md.brand));}
   });
+  const priceN=updatePricesFromVisit(drugs_data,id,track);
   const visitDate=s['Visit Date']||s.date||tod();
   const effectiveCo=mrObj.co||toUpr(s['Company']||s.co||'')||coNameRaw;
   const visitId=Date.now();
@@ -4598,7 +4792,7 @@ function _approveSubmissionCommit(id,s){
   queueStatusUpdate(id,{action:'approve',by:'admin'},12000);
   saveAll();
   renderQueue();renderApproved();renderVisits();updDash();renderNMOs();renderPOs();popDrugSelects();renderDrugs();updPharmBadge();
-  toastUndo('Visit saved — '+drugs_data.length+' drug(s) in visit log'+(track.poIds.length?', '+track.poIds.length+' note(s) for the pharmacist':'')+'.',()=>_undoDecision('approve',undoSnap));
+  toastUndo('Visit saved — '+drugs_data.length+' drug(s) in visit log'+(track.poIds.length?', '+track.poIds.length+' note(s) for the pharmacist':'')+(priceN?', '+priceN+' Drug Master price(s) updated':'')+'.',()=>_undoDecision('approve',undoSnap));
 }
 
 // v7.2: shared Undo for Save Visit / Mark Complete / Reject. Removes exactly the
@@ -4611,7 +4805,7 @@ function _undoDecision(kind,snap){
     if(snap.visitId!=null)visits=visits.filter(v=>v.id!==snap.visitId);
     if(snap.nmoIds.length)nmos=nmos.filter(n=>!snap.nmoIds.includes(n.id));
     if(snap.poIds.length)pos=pos.filter(p=>!snap.poIds.includes(p.id));
-    if(snap.track)undoStatusTrack(snap.track);
+    if(snap.track){undoPriceTrack(snap.track);undoStatusTrack(snap.track);}
   }
   // remove the Decision History entry this action created (newest matching sid)
   if(kind==='reject'){
@@ -4835,7 +5029,7 @@ function renderMRFlags(){
 // =========== v7.4: MERGE MRs SAVED TWICE (same mobile) ===========
 function findMobileDupes(){
   const byMob={};
-  mrs.forEach(m=>{const k=normMob(m.mob);if(k.length===10)(byMob[k]=byMob[k]||[]).push(m);});
+  mrs.filter(mrActive).forEach(m=>{const k=normMob(m.mob);if(k.length===10)(byMob[k]=byMob[k]||[]).push(m);});
   return Object.entries(byMob).filter(([,arr])=>arr.length>1).map(([mob,arr])=>({mob,list:arr}));
 }
 function _mrUseCount(name){
